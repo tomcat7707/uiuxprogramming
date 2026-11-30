@@ -3,6 +3,11 @@
 }
 
 :root {
+    --primary: #635bff;
+    --primary-hover: #4f46e5;
+    --focus: #7664c6;
+    --surface-soft: #f4f3ff;
+    --line: #85859a;
     --success: #16805d;
     --success-bg: #e7f7ed;
 }
@@ -67,33 +72,51 @@ p {
     background-color: #f4f3ff;
 }
 
-.primary-button {
+.button {
+    min-height: 48px;
     padding: 12px 18px;
-    border: 0;
+    border: 1px solid transparent;
     border-radius: 10px;
-    color: white;
-    background-color: #635bff;
     cursor: pointer;
 
     font: inherit;
     font-weight: 700;
 
     transition: background-color 0.2s ease, transform 0.2s ease;
+}
 
+.primary-button {
+    color: white;
+    background-color: var(--primary);
 }
 
 .primary-button:hover {
-    background-color: #4f46e5;
+    background-color: var(--primary-hover);
 }
 
-.primary-button:focus,
+.secondary-button {
+    color: #292a31;
+    background-color: var(--surface-soft);
+    border-color: var(--line);
+}
+
+.secondary-button:hover {
+    background-color: #ebe9ff;
+}
+
+
+.button:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+
 input[type="email"]:focus,
 input[type="text"]:focus {
-    outline: 3px solid #b9b4ef;
+    outline: 3px solid var(--focus);
     outline-offset: 2px;
 }
 
-.primary-button:active {
+.button:active {
     transform: translateY(1px);
 }
 
@@ -289,6 +312,8 @@ body.dark {
     background-color: #20212a;
     --success: #a2f0c7;
     --success-bg: #2b493d;
+    --focus: #b9b4ef;
+    --surface-soft: #42434f;
 }
 
 body.dark p,
@@ -390,7 +415,7 @@ body.dark .panel {
 
 #start-dialog::backdrop { background: rgba(30, 20, 39, 0.6);}
 #start-dialog .dialog-actions {display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px;}
-#start-dialog button {min-height: 44px;}
+
 body.dark #start-dialog {background: #50515f; color: #ffffff;}
 
 
@@ -489,6 +514,40 @@ body.dark .training-flow .progress_item.is-active {
     flex: 0 0 auto;
     width: auto;
     accent-color: #635bff;
+}
+
+/* 12주차 - 선택 카드 컴포넌트 */
+.choice-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    cursor: pointer;
+}
+
+.choice-card span {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 2px solid var(--line);
+    border-radius: 10px;
+}
+
+.choice-card input:checked + span {
+    border-color: var(--primary);
+    background-color: var(--surface-soft);
+    font-weight: 700;
+}
+
+.choice-card input:focus-visible + span {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+
+body.dark .choice-card input:checked + span {
+    border-color: #cbc8ff;
 }
 
 .training-flow .summary-list > div {
@@ -668,19 +727,10 @@ body.dark #subscribeMessage {
     text-underline-offset: 6px;
 }
 
-/* 11주차 - 취소 버튼과 시작 버튼 구분 */
-#dialog-back {
-    background-color: #f4f3ff;
-    color: #292a31;
-    border: 1px solid #85859a;
-}
 
-#dialog-back:hover {
-    background-color: #ebe9ff;
-}
 
 /* 어두운 테마에서도 취소 버튼 구분 */
-body.dark #dialog-back {
+body.dark .secondary-button {
     background-color: #42434f;
     color: #ffffff;
     border-color: #b9b4ef;

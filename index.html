@@ -150,7 +150,7 @@
             <div class="event-grid">
                 <article class="event-card">
                     <h3>화면 테마</h3>
-                    <button id="theme-button" class="primary-button" type="button">어두운 테마로 바꾸기</button>
+                    <button id="theme-button" class="button secondary-button" type="button">어두운 테마로 바꾸기</button>
                 </article>
 
                 <article class="event-card">
@@ -174,7 +174,7 @@
                         체크하면 상담 메모 작성을 시작할 수 있습니다.
                     </p>
 
-                    <button id="start-button" class="primary-button" type="button" disabled> 상담 메모 시작하기</button>
+                    <button id="start-button" class="button primary-button" type="button" disabled> 상담 메모 시작하기</button>
                 </article>
             </div>
 
@@ -198,8 +198,8 @@
             </p>
 
             <div class="dialog-actions">
-                <button id="dialog-back" class="primary-button" type="button">메모 작성 취소하기</button>
-                <button id="dialog-confirm" class="primary-button" type="button">메모 작성 시작하기</button>
+                <button id="dialog-back" class="button secondary-button" type="button">메모 작성 취소하기</button>
+                <button id="dialog-confirm" class="button primary-button" type="button">메모 작성 시작하기</button>
             </div>
         </dialog>
 
@@ -236,7 +236,7 @@
                     <p id="symptom-error" class="error-message" aria-live="polite"></p>
                 </div>
 
-                <button id="symptom-next" class="primary-button" type="button">발생 빈도 선택하기</button>
+                <button id="symptom-next" class="button primary-button" type="button">발생 빈도 선택하기</button>
             </section>
 
             <section class="step" data-step="2" hidden>
@@ -244,17 +244,29 @@
                 <label for="frequency-range">증상 발생 빈도</label>
                 <input id="frequency-range" name="frequency" type="range" min="0" max="2" step="1" value="1">
                 <output id="frequency-value" for="frequency-range">가끔</output>
-                <label><input type="checkbox" id="warning-option" name="warning" value="seen" aria-controls="warning-options" aria-expanded="false">경고등을 본 적이 있습니다.</label>                
+                <label><input type="checkbox" id="warning-option" name="warning" value="seen" aria-controls="warning-options" aria-expanded="false">경고등을 본 적이 있습니다.</label>
+
                 <fieldset id="warning-options" hidden>
                     <legend>경고등 색상</legend>
-                    <label><input type="radio" name="warning-color" value="빨간색">빨간색</label>
-                    <label><input type="radio" name="warning-color" value="노란색">노란색</label>
-                    <label><input type="radio" name="warning-color" value="잘 모르겠음" checked>잘 모르겠음</label>
 
+                    <label class="choice-card">
+                        <input type="radio" name="warning-color" value="빨간색">
+                        <span>빨간색</span>
+                    </label>
+
+                    <label class="choice-card">
+                        <input type="radio" name="warning-color" value="노란색">
+                        <span>노란색</span>
+                    </label>
+
+                    <label class="choice-card">
+                        <input type="radio" name="warning-color" value="잘 모르겠음" checked>
+                        <span>잘 모르겠음</span>
+                    </label>
                 </fieldset>
                 <div class="step-actions">
-                    <button id="option-prev" class="primary-button" type="button">이전</button>
-                    <button id="option-next" class="primary-button" type="button">작성 내용 확인하기</button>
+                    <button id="option-prev" class="button secondary-button" type="button">이전</button>
+                    <button id="option-next" class="button primary-button" type="button">작성 내용 확인하기</button>
                 </div>
             </section>
 
@@ -268,8 +280,8 @@
                 </div>
 
                 <div class="step-actions">
-                    <button id="summary-prev" class="primary-button" type="button">수정하기</button>
-                    <button id="finish-button" class="primary-button" type="submit">메모 작성 완료하기</button>
+                    <button id="summary-prev" class="button secondary-button" type="button">수정하기</button>
+                    <button id="finish-button" class="button primary-button" type="submit">메모 작성 완료하기</button>
                 </div>
 
             </section>
@@ -284,10 +296,10 @@
                 </div>
 
                 <div class="step-actions">
-                    <button id="save-memo-button" class="primary-button" type="button">
+                    <button id="save-memo-button" class="button primary-button" type="button">
                         임시 보관하기
                     </button>
-                    <button id="restart-button" class="primary-button" type="button">
+                    <button id="restart-button" class="button secondary-button" type="button">
                         다시 작성하기
                     </button>
                 </div>
@@ -342,10 +354,10 @@
 
             <div id="saved-memo-controls" hidden>
                 <div class="step-actions">
-                    <button id="open-saved-memo" class="primary-button" type="button">
+                    <button id="open-saved-memo" class="button primary-button" type="button">
                         보관된 메모 열기
                     </button>
-                    <button id="cancel-saved-memo" class="primary-button" type="button">
+                    <button id="cancel-saved-memo" class="button secondary-button" type="button">
                         보관 취소하기
                     </button>
                 </div>
@@ -370,7 +382,7 @@
                     <input type="email" id="email" name="email" placeholder="이메일을 입력하세요">
                 </label>
 
-                <button id="subscribeButton" class="primary-button" type="submit">알림 신청하기</button>
+                <button id="subscribeButton" class="button primary-button" type="submit">알림 신청하기</button>
             </form>
 
             <p id="subscribeMessage" aria-live="polite">
