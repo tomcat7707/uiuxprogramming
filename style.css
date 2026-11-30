@@ -10,6 +10,8 @@
     --line: #85859a;
     --success: #16805d;
     --success-bg: #e7f7ed;
+    --sidebar-bg: #292747;
+    --sidebar-text: #f4f4f8;
 }
 
 body {
@@ -719,8 +721,8 @@ body.dark #subscribeMessage {
     color: #e5e4f0;
 }
 
-/* 11주차 - 메뉴와 필터의 선택 상태 표시 */
-.site-nav a[aria-current="page"],
+
+.site-nav a[aria-current="location"],
 .memo-filters .filter-button[aria-pressed="true"] {
     font-weight: 800;
     text-decoration: underline;
@@ -818,4 +820,125 @@ body.dark .training-flow .submit-status.has-error {
 
 body.dark #start-dialog-title:focus {
     outline-color: #cbc8ff;
+}
+
+
+.sidebar-cta {
+    display: none;
+}
+
+@media (min-width: 901px) {
+    header {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 250px;
+        padding: 28px 24px;
+        background-color: var(--sidebar-bg);
+        color: var(--sidebar-text);
+        overflow-y: auto;
+    }
+
+    header h1 {
+        font-size: 26px;
+        margin: 0;
+    }
+
+    header p {
+        color: var(--sidebar-text);
+        font-size: 15px;
+    }
+
+    header .site-nav a {
+        color: var(--sidebar-text);
+    }
+
+    main,
+    footer {
+        width: calc(100% - 250px);
+        margin-left: 250px;
+        margin-right: 0;
+    }
+
+    .sidebar-cta {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 48px;
+        margin: 28px 0 22px;
+        padding: 12px;
+        border-radius: 10px;
+        background-color: #b9b4ef;
+        color: var(--sidebar-bg);
+        text-decoration: none;
+        font-size: 16px;
+        font-weight: 800;
+    }
+
+    .sidebar-cta:hover {
+        background-color: #d7d4f6;
+    }
+
+    .site-nav ul {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .site-nav {
+        margin-top: 0;
+    }
+
+    .site-nav a {
+        display: flex;
+        align-items: center;
+        min-height: 48px;
+        padding: 10px 14px;
+    }
+
+    header .site-nav a:hover,
+    body.dark header .site-nav a:hover {
+        background-color: #403d66;
+        color: #ffffff;
+    }
+
+    header .site-nav a.is-current,
+    body.dark header .site-nav a.is-current {
+        background-color: #504b81;
+        color: #ffffff;
+        box-shadow: inset 4px 0 0 #b9b4ef;
+    }
+
+    .sidebar-cta:focus-visible,
+    .site-nav a:focus-visible {
+        outline: 3px solid #b9b4ef;
+        outline-offset: 3px;
+    }
+}
+
+/* 12주차 - 중간 화면의 접이식 메뉴 */
+@media (min-width: 601px) and (max-width: 900px) {
+    .menu-toggle {
+        display: inline-flex;
+    }
+
+    .site-nav {
+        display: none;
+    }
+
+    .site-nav.is-open {
+        display: block;
+    }
+
+    .site-nav ul {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .site-nav a {
+        display: block;
+        min-height: 44px;
+        padding: 10px 12px;
+    }
 }

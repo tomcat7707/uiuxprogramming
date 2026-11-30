@@ -139,12 +139,12 @@ function updateCurrentNav() {
         link.classList.toggle("is-current", current);
 
         if (current) {
-            link.setAttribute("aria-current", "page");
+            link.setAttribute("aria-current", "location");
         } else {
             link.removeAttribute("aria-current");
         }
     });
-    const currentLink = document.querySelector('.site-nav a[aria-current="page"]');
+    const currentLink = document.querySelector('.site-nav a[aria-current="location"]');
     const pageName = currentLink ? currentLink.textContent.trim() : "홈";
     document.title = pageName + " | 차와 함께 오래";
 }
