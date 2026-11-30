@@ -452,10 +452,9 @@ const saveMemoButton = document.querySelector("#save-memo-button");
 const saveMemoMessage = document.querySelector("#save-memo-message");
 const memoStorageMessage = document.querySelector("#memo-storage-message");
 const memoCount = document.querySelector("#memo-count");
-const savedMemoControls = document.querySelector("#saved-memo-controls");
 
-const openSavedMemo = document.querySelector("#open-saved-memo");
-const cancelSavedMemo = document.querySelector("#cancel-saved-memo");
+const savedMemoList = document.querySelector("#saved-memo-list");
+
 const savedMemoContent = document.querySelector("#saved-memo-content");
 const savedSymptom = document.querySelector("#saved-symptom");
 const savedFrequency = document.querySelector("#saved-frequency");
@@ -507,6 +506,42 @@ function getVisibleMemos() {
     return [];
 }
 
+// 12주차 - 상담 메모 카드 생성
+function createMemoCard(memo) {
+    const card = document.createElement("li");
+    card.className = "memo-card";
+
+    const state = document.createElement("p");
+    state.className = "memo-state";
+    state.textContent = "임시 보관됨";
+
+    const title = document.createElement("h3");
+    title.textContent = memo.symptom;
+
+    const frequency = document.createElement("p");
+    frequency.textContent = "발생 빈도: " + memo.frequency;
+
+    const actions = document.createElement("div");
+    actions.className = "step-actions";
+
+    const openButton = document.createElement("button");
+    openButton.className = "button primary-button";
+    openButton.type = "button";
+    openButton.textContent = "보관된 메모 열기";
+    openButton.dataset.action = "open";
+
+    const cancelButton = document.createElement("button");
+    cancelButton.className = "button secondary-button";
+    cancelButton.type = "button";
+    cancelButton.textContent = "보관 취소하기";
+    cancelButton.dataset.action = "cancel";
+
+    actions.append(openButton, cancelButton);
+    card.append(state, title, frequency, actions);
+
+    return card;
+}
+
 function renderSavedMemos() {
     const visibleMemos = getVisibleMemos();
 
@@ -520,7 +555,11 @@ function renderSavedMemos() {
         ? `${filterName} 조건의 상담 메모 ${visibleMemos.length}건이 표시됩니다.`
         : `${filterName} 조건의 상담 메모가 없습니다.`;
 
-    savedMemoControls.hidden = visibleMemos.length === 0;
+    savedMemoList.replaceChildren();
+
+    visibleMemos.forEach((memo) => {
+        savedMemoList.append(createMemoCard(memo));
+    });
 
     if (visibleMemos.length === 0) {
         savedMemoContent.hidden = true;
@@ -557,15 +596,23 @@ function handleSaveMemoClick() {
 
 saveMemoButton.addEventListener("click", handleSaveMemoClick);
 
-openSavedMemo.addEventListener("click", () => {
-    savedSymptom.textContent = savedMemo.symptom;
-    savedFrequency.textContent = savedMemo.frequency;
-    savedWarning.textContent = savedMemo.warning;
+// 12주차 - 카드 버튼의  처리
+savedMemoList.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
 
-    savedMemoContent.hidden = false;
-});
+    if (!button) return;
 
-cancelSavedMemo.addEventListener("click", () => {
+    if (button.dataset.action === "open") {
+        savedSymptom.textContent = savedMemo.symptom;
+        savedFrequency.textContent = savedMemo.frequency;
+        savedWarning.textContent = savedMemo.warning;
+
+        savedMemoContent.hidden = false;
+        return;
+    }
+
+    if (button.dataset.action !== "cancel") return;
+
     savedMemo.symptom = "";
     savedMemo.frequency = "";
     savedMemo.warning = "";
@@ -577,15 +624,15 @@ cancelSavedMemo.addEventListener("click", () => {
     savedWarning.textContent = "";
 
     savedMemoContent.hidden = true;
-    savedMemoControls.hidden = true;
 
-    // 11주차 - 보관 취소 후 전체 필터로 초기화
+    // 보관 취소 후 전체 필터로 초기화
     const allFilterButton = document.querySelector(
         '.memo-filters .filter-button[data-filter="all"]'
     );
+
     allFilterButton.click();
 
-    // 취소 결과를 안내하고 해당 문구로 초점 이동
+    // 취소 결과 안내 및 초점 이동
     memoStorageMessage.textContent =
         "메모 보관을 취소했습니다. 현재 보관된 메모가 없습니다.";
 

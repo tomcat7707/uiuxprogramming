@@ -566,6 +566,41 @@ body.dark .choice-card input:checked + span {
     margin-top: 20px;
 }
 
+/* 12주차 - 상담 메모 카드 */
+.memo-list {
+    list-style: none;
+    padding: 0;
+    margin: 16px 0;
+}
+
+.memo-card {
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--primary);
+    border-radius: 12px;
+    background-color: #ffffff;
+}
+
+.memo-card h3 {
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+.memo-state {
+    margin: 0;
+    color: #4038a5;
+    font-weight: 700;
+}
+
+body.dark .memo-card {
+    background-color: var(--surface-soft);
+    border-top-color: #cbc8ff;
+}
+
+body.dark .memo-card .memo-state {
+    color: #cbc8ff;
+}
+
 .training-flow .submit-status {
     min-height: 24px;
     margin: 14px 0 0;
