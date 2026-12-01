@@ -218,6 +218,8 @@ memoForm.addEventListener("submit", (event) => {
             completeWarning.textContent = summaryWarning.textContent;
         }
 
+        clearDraft();
+
         setSubmitState("success", "상담 메모 작성이 완료되었습니다.");
         showStep(3);
     }, 600);
@@ -251,6 +253,7 @@ function setSubmitState(state, message) {
     memoForm.setAttribute("aria-busy", String(isSubmitting));
 
     finishButton.disabled = isSubmitting;
+    draftDiscard.disabled = isSubmitting;
 
     finishButton.textContent = isSubmitting
         ? "메모 작성 중…"
@@ -277,11 +280,147 @@ const formData = {
     symptom: "", frequency: "가끔", warning: false, warningColor: "잘 모르겠음"
 };
 
-function showStep(index) {
+// 13주차 - 작성 중인 상담 메모 임시 보관
+let currentStep = 0;
+
+const draftKey = "car-memo-draft-v1";
+const draftStatus = document.querySelector("#draft-status");
+const draftDiscard = document.querySelector("#draft-discard");
+
+function getDraftValues() {
+    return {
+        symptom: symptomInput.value,
+        frequency: frequencyRange.value,
+        warning: warningOption.checked,
+        warningColor: document.querySelector('input[name="warning-color"]:checked').value,
+        step: currentStep
+    };
+}
+
+function hasDraftInput(draft) {
+    return Boolean(
+        draft.symptom ||
+        draft.frequency !== "1" ||
+        draft.warning
+    );
+}
+
+function saveDraft() {
+    const draft = getDraftValues();
+
+    if (!hasDraftInput(draft)) {
+        clearDraft();
+        return;
+    }
+
+    try {
+        sessionStorage.setItem(draftKey, JSON.stringify(draft));
+
+        const savedMessage = "작성 내용을 임시 보관했어요.";
+
+        if (draftStatus.textContent !== savedMessage) {
+            draftStatus.textContent = savedMessage;
+        }
+    } catch {
+        draftStatus.textContent =
+            "작성 내용을 임시 보관하지 못했어요. 새로고침하면 작성 내용이 사라질 수 있어요.";
+    }
+}
+
+memoForm.addEventListener("input", saveDraft);
+memoForm.addEventListener("change", saveDraft);
+
+function readDraft() {
+    try {
+        const draft = JSON.parse(sessionStorage.getItem(draftKey));
+
+        if (!draft || typeof draft.symptom !== "string") {
+            return null;
+        }
+
+        return draft;
+    } catch {
+        return null;
+    }
+}
+
+function restoreDraft() {
+    const draft = readDraft();
+
+    if (!draft) return;
+
+    symptomInput.value = draft.symptom.slice(0, 60);
+    updateSymptomExperience();
+
+    const frequency = ["0", "1", "2"].includes(draft.frequency)
+        ? draft.frequency : "1";
+
+    frequencyRange.value = frequency;
+    frequencyValue.value = frequencyValues[frequency];
+
+    warningOption.checked = draft.warning === true;
+
+    const warningColor = ["빨간색", "노란색", "잘 모르겠음"].includes(draft.warningColor)
+        ? draft.warningColor : "잘 모르겠음";
+
+    warningColorInputs.forEach((input) => {
+        input.checked = input.value === warningColor;
+    });
+
+    syncWarningOptions();
+
+        const validStep = Number.isInteger(draft.step)
+        && draft.step >= 0 && draft.step <= 2;
+
+    const step = validStep && symptomInput.value.trim().length >= 2
+        ? draft.step : 0;
+
+    if (step === 2) updateSummary();
+
+    agreeCheck.checked = true;
+    handleAgreeChange();
+    trainingFlow.hidden = false;
+
+    showStep(step, false);
+
+    draftStatus.textContent =
+        `작성 내용을 불러왔어요. ${step + 1}단계부터 이어서 작성하세요.`;
+
+    draftDiscard.hidden = false;
+
+    trainingFlow.scrollIntoView({ block: "start" });
+}
+
+function clearDraft() {
+    try {
+        sessionStorage.removeItem(draftKey);
+    } catch {
+        /* 저장소에 접근할 수 없는 경우 */
+    }
+
+    draftDiscard.hidden = true;
+    draftStatus.textContent = "";
+}
+
+draftDiscard.addEventListener("click", () => {
+    if (isSubmitting) return;
+
+    resetMemoForm();
+
+    draftStatus.textContent = "처음부터 입력할 수 있어요.";
+});
+
+function showStep(index, save = true) {
+    currentStep = index;
+
     flowSteps.forEach((step, i) => { step.hidden = i !== index; });
     progressItems.forEach((item, i) => {
         item.classList.toggle("is-active", i === index);
     });
+
+    if (save && index <= 2) {
+        saveDraft();
+    }
 }
 
 const startDialog = document.querySelector("#start-dialog");
@@ -399,14 +538,20 @@ syncWarningOptions();
 
 
 optionPrev.addEventListener("click", () => showStep(0));
-optionNext.addEventListener("click", () => {
+function updateSummary() {
+    formData.symptom = symptomInput.value.trim();
     formData.frequency = frequencyValues[frequencyRange.value];
     formData.warning = warningOption.checked;
     const color = document.querySelector('input[name="warning-color"]:checked');
     formData.warningColor = color.value;
+
     summarySymptom.textContent = formData.symptom;
     summaryFrequency.textContent = formData.frequency;
     summaryWarning.textContent = formData.warning ? formData.warningColor : "경고등 정보 미입력";
+}
+
+optionNext.addEventListener("click", () => {
+    updateSummary();
     showStep(2);
 
     document.querySelector('.step[data-step="3"] h3').focus();
@@ -414,7 +559,9 @@ optionNext.addEventListener("click", () => {
 
 summaryPrev.addEventListener("click", () => showStep(1));
 
-restartButton.addEventListener("click", () => {
+function resetMemoForm() {
+    clearDraft();
+
     formData.symptom = "";
     formData.frequency = "가끔";
     formData.warning = false;
@@ -444,9 +591,12 @@ restartButton.addEventListener("click", () => {
 
     saveMemoMessage.textContent = "";
     setSubmitState("idle", "");
-    
+
     showStep(0);
-});
+    symptomInput.focus();
+}
+
+restartButton.addEventListener("click", resetMemoForm);
 
 const saveMemoButton = document.querySelector("#save-memo-button");
 const saveMemoMessage = document.querySelector("#save-memo-message");
@@ -640,3 +790,4 @@ savedMemoList.addEventListener("click", (event) => {
 });
 
 renderSavedMemos();
+restoreDraft();

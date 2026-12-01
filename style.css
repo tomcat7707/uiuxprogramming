@@ -428,6 +428,29 @@ body.dark #start-dialog {background: #50515f; color: #ffffff;}
     background-color: #ffffff;
 }
 
+/* 13주차 - 작성 내용 복구 안내 */
+.draft-notice {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    width: min(100%, 750px);
+    margin: 20px auto 0;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-soft);
+}
+
+.draft-notice p {
+    margin: 0;
+}
+
+.draft-notice:has(p:empty) {
+    margin-top: 0;
+    padding: 0;
+    border: 0;
+}
+
 
 /* 10주차 - 상담 메모 필터 */
 .memo-filters {
@@ -975,5 +998,12 @@ body.dark #start-dialog-title:focus {
         display: block;
         min-height: 44px;
         padding: 10px 12px;
+    }
+}
+
+/* 13주차 - 복구 안내 반응형 배치 */
+@media (max-width: 900px) {
+    .draft-notice {
+        flex-wrap: wrap;
     }
 }
