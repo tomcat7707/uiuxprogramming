@@ -316,7 +316,7 @@ function saveDraft() {
     try {
         sessionStorage.setItem(draftKey, JSON.stringify(draft));
 
-        const savedMessage = "작성 내용을 임시 보관했어요.";
+        const savedMessage = "작성 중인 내용을 저장했어요.";
 
         if (draftStatus.textContent !== savedMessage) {
             draftStatus.textContent = savedMessage;
@@ -407,7 +407,7 @@ draftDiscard.addEventListener("click", () => {
 
     resetMemoForm();
 
-    draftStatus.textContent = "처음부터 입력할 수 있어요.";
+    draftStatus.textContent = "기존 작성 내용을 지웠어요. 처음부터 작성해 주세요.";
 });
 
 function showStep(index, save = true) {

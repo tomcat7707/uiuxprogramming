@@ -195,8 +195,9 @@
 
             <p>
                 작성한 내용은 정비소 상담에 참고하는 용도입니다.
-                메모 한 건을 이 페이지에 임시 보관할 수 있습니다.
-                새로고침하면 보관한 메모가 사라집니다.
+                작성 중인 메모는 같은 탭에서 새로고침해도 유지됩니다.
+                작성 완료 후 메모 한 건을 임시 보관할 수 있으며,
+                보관함의 메모는 새로고침하면 사라집니다.
             </p>
 
             <div class="dialog-actions">
@@ -217,7 +218,7 @@
             <div class="draft-notice">
                 <p id="draft-status" role="status" aria-live="polite"></p>
                 <button id="draft-discard" class="button secondary-button" type="button" hidden>
-                    처음부터 입력하기
+                    기존 내용 지우고 다시 작성
                 </button>
             </div>
 
@@ -326,7 +327,7 @@
 
         <section id="memo-storage" class="training-flow">
             <h2>임시 보관한 상담 메모</h2>
-            <p>보관 내용은 새로고침하면 사라집니다.</p>
+            <p>작성 완료 후 임시 보관한 메모는 새로고침하면 사라집니다.</p>
 
             <div class="memo-filters" role="group"
                 aria-label="상담 메모 발생 빈도 필터">
