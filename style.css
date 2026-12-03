@@ -405,7 +405,8 @@ body.dark .panel {
     border-color: #50515f;
 }
 
-#start-dialog {
+#start-dialog,
+#discard-dialog {
     width: min(520px, calc(100% - 32px));
     max-width: none;
     padding: 24px;
@@ -415,10 +416,19 @@ body.dark .panel {
     color: #27232c;
 }
 
-#start-dialog::backdrop { background: rgba(30, 20, 39, 0.6);}
-#start-dialog .dialog-actions {display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px;}
+#start-dialog::backdrop,
+#discard-dialog::backdrop { background: rgba(30, 20, 39, 0.6);}
 
-body.dark #start-dialog {background: #50515f; color: #ffffff;}
+#start-dialog .dialog-actions,
+#discard-dialog .dialog-actions {display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px;}
+
+body.dark #start-dialog,
+body.dark #discard-dialog {background: #50515f; color: #ffffff;}
+
+#discard-dialog button:focus {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
 
 
 .training-flow {
@@ -712,8 +722,11 @@ body.dark .training-flow {
     }
 
     .training-flow {padding: 20px;}
-    #start-dialog .dialog-actions {flex-direction: column-reverse;}
-    #start-dialog .dialog-actions button {width: 100%;}
+    #start-dialog .dialog-actions,
+    #discard-dialog .dialog-actions {flex-direction: column-reverse;}
+
+    #start-dialog .dialog-actions button,
+    #discard-dialog .dialog-actions button {width: 100%;}
     .training-flow .step-actions {flex-direction: column-reverse;}
     .training-flow .step-actions button {width: 100%;}
     .training-flow input[type="checkbox"],

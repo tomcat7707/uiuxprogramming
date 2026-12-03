@@ -287,6 +287,12 @@ const draftKey = "car-memo-draft-v1";
 const draftStatus = document.querySelector("#draft-status");
 const draftDiscard = document.querySelector("#draft-discard");
 
+const discardDialog = document.querySelector("#discard-dialog");
+const discardBack = document.querySelector("#discard-back");
+const discardConfirm = document.querySelector("#discard-confirm");
+
+
+
 function getDraftValues() {
     return {
         symptom: symptomInput.value,
@@ -405,9 +411,27 @@ function clearDraft() {
 draftDiscard.addEventListener("click", () => {
     if (isSubmitting) return;
 
+    discardDialog.showModal();
+    discardBack.focus();
+});
+
+discardBack.addEventListener("click", () => {
+    discardDialog.close();
+    draftDiscard.focus();
+});
+
+discardConfirm.addEventListener("click", () => {
+    discardDialog.close();
+
     resetMemoForm();
 
     draftStatus.textContent = "기존 작성 내용을 지웠어요. 처음부터 작성해 주세요.";
+});
+
+discardDialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    discardDialog.close();
+    draftDiscard.focus();
 });
 
 function showStep(index, save = true) {
