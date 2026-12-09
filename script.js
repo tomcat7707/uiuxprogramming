@@ -638,10 +638,70 @@ const savedWarning = document.querySelector("#saved-warning");
 
 
 // 기말과제 - 여러 건의 상담 메모 관리
-const savedMemos = [];
 
-let nextMemoId = 1;
+const savedMemosKey = "car-saved-memos-v1";
+let memoStorageAvailable = true;
+
+const savedMemos = loadSavedMemos();
+
+let nextMemoId = savedMemos.reduce(
+    (maxId, memo) => Math.max(maxId, memo.id),
+    0
+) + 1;
+
 let currentCompletedMemoId = null;
+
+
+// 보관된 상담 메모 불러오기
+function loadSavedMemos() {
+    try {
+        const stored = localStorage.getItem(savedMemosKey);
+
+        if (stored === null) return [];
+
+        const memos = JSON.parse(stored);
+
+        if (!Array.isArray(memos) || !memos.every((memo) =>
+            memo &&
+            Number.isSafeInteger(memo.id) &&
+            memo.id > 0 &&
+            typeof memo.symptom === "string" &&
+            typeof memo.frequency === "string" &&
+            typeof memo.warning === "string"
+        )) {
+            throw new Error("잘못된 메모 데이터");
+        }
+
+        if (new Set(memos.map((memo) => memo.id)).size !== memos.length) {
+            throw new Error("중복된 메모 번호");
+        }
+
+        return memos;
+
+    } catch {
+        memoStorageAvailable = false;
+        return [];
+    }
+}
+
+
+// 상담 메모를 브라우저 저장소에 기록
+function persistSavedMemos(memos) {
+    if (!memoStorageAvailable) return false;
+
+    try {
+        localStorage.setItem(
+            savedMemosKey,
+            JSON.stringify(memos)
+        );
+
+        return true;
+
+    } catch {
+        return false;
+    }
+}
+
 
 const filterButtons = document.querySelectorAll(".memo-filters .filter-button");
 let currentFilter = "all";
@@ -732,7 +792,10 @@ function renderSavedMemos() {
         savedMemoList.append(createMemoCard(memo));
     });
 
-    if (savedMemos.length === 0) {
+    if (!memoStorageAvailable) {
+        memoStorageMessage.textContent =
+            "보관된 메모를 불러오지 못했습니다. 브라우저 저장 설정을 확인해 주세요.";
+    } else if (savedMemos.length === 0) {
         memoStorageMessage.textContent =
             "아직 보관된 메모가 없습니다. 상담 메모를 작성한 뒤 임시 보관해 주세요.";
     } else if (visibleMemos.length === 0) {
@@ -767,6 +830,12 @@ function handleSaveMemoClick() {
         frequency: completeFrequency.textContent,
         warning: completeWarning.textContent
     };
+
+    if (!persistSavedMemos([memo, ...savedMemos])) {
+        saveMemoMessage.textContent =
+            "메모를 보관하지 못했습니다. 브라우저 저장 설정을 확인해 주세요.";
+        return;
+    }
 
     savedMemos.unshift(memo);
 
@@ -809,6 +878,17 @@ savedMemoList.addEventListener("click", (event) => {
     }
 
     if (button.dataset.action !== "cancel") return;
+
+    const remainingMemos = savedMemos.filter(
+        (item) => item.id !== memoId
+    );
+
+    if (!persistSavedMemos(remainingMemos)) {
+        memoStorageMessage.textContent =
+            "메모를 삭제하지 못했습니다. 다시 시도해 주세요.";
+        memoStorageMessage.focus();
+        return;
+    }
 
     savedMemos.splice(memoIndex, 1);
 
