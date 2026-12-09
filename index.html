@@ -155,15 +155,6 @@
                     <button id="theme-button" class="button secondary-button" type="button">어두운 테마로 바꾸기</button>
                 </article>
 
-                <article class="event-card">
-                    <h3>차종 입력</h3>
-
-                    <label for="nickname">내 차종 (10자 이내)</label>
-                    <input type="text" id="nickname" maxlength="10">
-
-                    <p id="nickname-count" aria-live="polite">0 / 10</p>
-                </article>
-
                 <article id="memo-start" class="event-card">
                     <h3>점검 상담 메모</h3>
 
@@ -232,7 +223,7 @@
             <h2>내 차 점검 상담 메모</h2>
 
             <p class="progress" aria-label="메모 작성 진행 단계">
-                <span class="progress_item">1·증상</span>
+                <span class="progress_item">1·차량과 증상</span>
                 <span class="progress_item">2·선택</span>
                 <span class="progress_item">3·확인</span>
             </p>
@@ -247,7 +238,24 @@
             <form id="memo-form" novalidate aria-busy="false">
 
             <section class="step" data-step="1" hidden>
-                <h3>차량에서 느낀 현상을 입력해 주세요</h3>
+                <h3>차종과 차량에서 느낀 증상을 입력해 주세요</h3>
+
+                <div class="field">
+                    <label for="nickname">내 차종 (선택 입력)</label>
+                    <input
+                        type="text"
+                        id="nickname"
+                        name="carModel"
+                        maxlength="20"
+                        placeholder="예: 쏘렌토, 아반떼, 그랜저"
+                        aria-describedby="nickname-help nickname-count">
+
+                    <div class="field-meta">
+                        <p id="nickname-help">차종을 모르시면 비워 두셔도 됩니다.</p>
+                        <p id="nickname-count" aria-live="polite">0 / 20</p>
+                    </div>
+                </div>
+
 
                 <div class="field" id="symptom-field">
                     <label for="symptom-input">이상 증상</label>
@@ -307,6 +315,7 @@
                 <h3 tabindex="-1">작성한 내용을 확인해 주세요</h3>
 
                 <div class="summary-list">
+                    <div><span>내 차종</span><strong id="summary-car-model"></strong></div>
                     <div><span>이상 증상</span><strong id="summary-symptom"></strong></div>
                     <div><span>발생 빈도</span><strong id="summary-frequency"></strong></div>
                     <div><span>경고등 정보</span><strong id="summary-warning"></strong></div>
@@ -323,6 +332,8 @@
                 <h3>상담 메모 작성이 완료되었습니다.</h3>
                 <p>작성한 내용을 확인했습니다. 정비소 상담에 참고할 수 있습니다.</p>
                 <div class="summary-list">
+                    <div><span>작성 날짜</span><strong id="complete-date"></strong></div>
+                    <div><span>내 차종</span><strong id="complete-car-model"></strong></div>
                     <div><span>이상 증상</span><strong id="complete-symptom"></strong></div>
                     <div><span>발생 빈도</span><strong id="complete-frequency"></strong></div>
                     <div><span>경고등 정보</span><strong id="complete-warning"></strong></div>
@@ -390,6 +401,9 @@
             <div id="saved-memo-content" hidden>
                 <h3>보관된 메모 내용</h3>
                 <div class="summary-list">
+                    <div><span>작성 날짜</span><strong id="saved-date"></strong></div>
+                    <div><span>내 차종</span><strong id="saved-car-model"></strong></div>
+
                     <div><span>이상 증상</span><strong id="saved-symptom"></strong></div>
                     <div><span>발생 빈도</span><strong id="saved-frequency"></strong></div>
                     <div><span>경고등 정보</span><strong id="saved-warning"></strong></div>

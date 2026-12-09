@@ -219,6 +219,16 @@ memoForm.addEventListener("submit", (event) => {
         }
 
         currentCompletedMemoId = nextMemoId++;
+        currentCompletedAt = new Date().toISOString();
+
+        currentCompletedCarModel =
+            String(submittedData.get("carModel") || "").trim();
+
+        completeCarModel.textContent =
+            currentCompletedCarModel || "미입력";
+
+        completeDate.textContent =
+            formatMemoDate(currentCompletedAt);
 
         clearDraft();
 
@@ -268,9 +278,13 @@ function setSubmitState(state, message) {
 }
 
 const restartButton = document.querySelector("#restart-button");
+const summaryCarModel = document.querySelector("#summary-car-model");
 const summarySymptom = document.querySelector("#summary-symptom");
 const summaryFrequency = document.querySelector("#summary-frequency");
 const summaryWarning = document.querySelector("#summary-warning");
+
+const completeCarModel = document.querySelector("#complete-car-model");
+const completeDate = document.querySelector("#complete-date");
 
 const completeSymptom = document.querySelector("#complete-symptom");
 const completeFrequency = document.querySelector("#complete-frequency");
@@ -297,6 +311,7 @@ const discardConfirm = document.querySelector("#discard-confirm");
 
 function getDraftValues() {
     return {
+        carModel: nicknameInput.value,
         symptom: symptomInput.value,
         frequency: frequencyRange.value,
         warning: warningOption.checked,
@@ -307,11 +322,13 @@ function getDraftValues() {
 
 function hasDraftInput(draft) {
     return Boolean(
+        draft.carModel?.trim() ||
         draft.symptom ||
         draft.frequency !== "1" ||
         draft.warning
     );
 }
+
 
 function saveDraft() {
     const draft = getDraftValues();
@@ -320,6 +337,8 @@ function saveDraft() {
         clearDraft();
         return;
     }
+
+    draftDiscard.hidden = false;
 
     try {
         sessionStorage.setItem(draftKey, JSON.stringify(draft));
@@ -334,6 +353,7 @@ function saveDraft() {
             "작성 내용을 임시 보관하지 못했어요. 새로고침하면 작성 내용이 사라질 수 있어요.";
     }
 }
+
 
 memoForm.addEventListener("input", saveDraft);
 memoForm.addEventListener("change", saveDraft);
@@ -356,6 +376,12 @@ function restoreDraft() {
     const draft = readDraft();
 
     if (!draft) return;
+
+    nicknameInput.value = typeof draft.carModel === "string"
+        ? draft.carModel.slice(0, 20)
+        : "";
+
+    handleNicknameInput();
 
     symptomInput.value = draft.symptom.slice(0, 60);
     updateSymptomExperience();
@@ -571,6 +597,9 @@ function updateSummary() {
     const color = document.querySelector('input[name="warning-color"]:checked');
     formData.warningColor = color.value;
 
+    summaryCarModel.textContent =
+    nicknameInput.value.trim() || "미입력";
+
     summarySymptom.textContent = formData.symptom;
     summaryFrequency.textContent = formData.frequency;
     summaryWarning.textContent = formData.warning ? formData.warningColor : "경고등 정보 미입력";
@@ -593,6 +622,9 @@ function resetMemoForm() {
     formData.warning = false;
     formData.warningColor = "잘 모르겠음";
 
+    nicknameInput.value = "";
+    handleNicknameInput();
+
     symptomInput.value = "";
     symptomError.textContent = "";
     symptomInput.classList.remove("has-error");
@@ -606,6 +638,15 @@ function resetMemoForm() {
     warningOption.checked = false;
     syncWarningOptions();
     document.querySelector('input[name="warning-color"][value="잘 모르겠음"]').checked = true;
+
+    summaryCarModel.textContent = "";
+    completeCarModel.textContent = "";
+    completeDate.textContent = "";
+
+    currentCompletedMemoId = null;
+    currentCompletedAt = null;
+
+    currentCompletedCarModel = "";
 
     summarySymptom.textContent = "";
     summaryFrequency.textContent = "";
@@ -632,6 +673,10 @@ const memoCount = document.querySelector("#memo-count");
 const savedMemoList = document.querySelector("#saved-memo-list");
 
 const savedMemoContent = document.querySelector("#saved-memo-content");
+
+const savedCarModel = document.querySelector("#saved-car-model");
+const savedDate = document.querySelector("#saved-date");
+
 const savedSymptom = document.querySelector("#saved-symptom");
 const savedFrequency = document.querySelector("#saved-frequency");
 const savedWarning = document.querySelector("#saved-warning");
@@ -650,6 +695,22 @@ let nextMemoId = savedMemos.reduce(
 ) + 1;
 
 let currentCompletedMemoId = null;
+
+let currentCompletedAt = null;
+let currentCompletedCarModel = "";
+
+// 상담 메모 작성 날짜 표시
+function formatMemoDate(dateValue) {
+    if (!dateValue) return "기록 없음";
+
+    const date = new Date(dateValue);
+
+    if (Number.isNaN(date.getTime())) {
+        return "기록 없음";
+    }
+
+    return date.toLocaleDateString("ko-KR");
+}
 
 
 // 보관된 상담 메모 불러오기
@@ -676,7 +737,16 @@ function loadSavedMemos() {
             throw new Error("중복된 메모 번호");
         }
 
-        return memos;
+        return memos.map((memo) => ({
+            ...memo,
+            carModel: typeof memo.carModel === "string"
+                ? memo.carModel.slice(0, 20).trim()
+                : "",
+            createdAt: typeof memo.createdAt === "string"
+                && !Number.isNaN(new Date(memo.createdAt).getTime())
+                ? memo.createdAt
+                : null
+        }));
 
     } catch {
         memoStorageAvailable = false;
@@ -750,6 +820,12 @@ function createMemoCard(memo) {
     state.className = "memo-state";
     state.textContent = "임시 보관됨";
 
+    const metadata = document.createElement("p");
+    metadata.className = "memo-meta";
+
+    metadata.textContent =
+        `차종: ${memo.carModel || "미입력"} · 작성 날짜: ${formatMemoDate(memo.createdAt)}`;
+
     const title = document.createElement("h3");
     title.textContent = memo.symptom;
 
@@ -772,7 +848,7 @@ function createMemoCard(memo) {
     cancelButton.dataset.action = "cancel";
 
     actions.append(openButton, cancelButton);
-    card.append(state, title, frequency, actions);
+    card.append(state, metadata, title, frequency, actions);
 
     return card;
 }
@@ -826,6 +902,8 @@ function handleSaveMemoClick() {
 
     const memo = {
         id: currentCompletedMemoId,
+        carModel: currentCompletedCarModel,
+        createdAt: currentCompletedAt,
         symptom: completeSymptom.textContent,
         frequency: completeFrequency.textContent,
         warning: completeWarning.textContent
@@ -869,6 +947,9 @@ savedMemoList.addEventListener("click", (event) => {
     const memo = savedMemos[memoIndex];
 
     if (button.dataset.action === "open") {
+        savedCarModel.textContent = memo.carModel || "미입력";
+        savedDate.textContent = formatMemoDate(memo.createdAt);
+
         savedSymptom.textContent = memo.symptom;
         savedFrequency.textContent = memo.frequency;
         savedWarning.textContent = memo.warning;
