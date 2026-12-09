@@ -1020,3 +1020,94 @@ body.dark #start-dialog-title:focus {
         flex-wrap: wrap;
     }
 }
+
+
+/* 기말과제 - 이전 단계 입력 내용 확인 */
+.previous-input {
+    margin: 16px 0 24px;
+    padding: 16px;
+    border: 1px solid currentColor;
+    border-radius: 12px;
+}
+
+.previous-input h4 {
+    margin: 0 0 12px;
+    font-size: 1rem;
+}
+
+.previous-input .summary-list {
+    margin: 0;
+}
+
+.previous-input strong {
+    overflow-wrap: anywhere;
+}
+
+
+/* 기말과제 - 발생 빈도 선택 UI */
+.frequency-field {
+    width: 100%;
+    max-width: 480px;
+    margin: 24px 0;
+}
+
+.frequency-field > label {
+    display: block;
+    margin-bottom: 12px;
+    font-weight: 600;
+}
+
+#frequency-range {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    cursor: pointer;
+}
+
+.frequency-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 0.9rem;
+}
+
+#frequency-value {
+    display: block;
+    margin-top: 12px;
+    text-align: center;
+    font-weight: 700;
+}
+
+#frequency-value::before {
+    content: "선택: ";
+}
+
+/* 기말과제 - 경고등 색상 표시 */
+#warning-options .choice-card span::before {
+    content: "";
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    margin-right: 10px;
+    border: 1px solid #888;
+    border-radius: 50%;
+    vertical-align: middle;
+}
+
+#warning-options input[value="빨간색"] + span::before {
+    background-color: #dc3434;
+}
+
+#warning-options input[value="노란색"] + span::before {
+    background-color: #f2c230;
+}
+
+#warning-options input[value="잘 모르겠음"] + span::before {
+    content: "?";
+    background-color: #777;
+    color: #fff;
+    text-align: center;
+    font-size: 12px;
+    line-height: 18px;
+}

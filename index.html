@@ -282,10 +282,45 @@
 
             <section class="step" data-step="2" hidden>
                 <h3>발생 빈도와 경고등을 선택해 주세요</h3>
-                <label for="frequency-range">증상 발생 빈도</label>
-                <input id="frequency-range" name="frequency" type="range" min="0" max="2" step="1" value="1">
-                <output id="frequency-value" for="frequency-range">가끔</output>
-                <label><input type="checkbox" id="warning-option" name="warning" value="seen" aria-controls="warning-options" aria-expanded="false">경고등을 본 적이 있습니다.</label>
+
+                <div class="previous-input">
+                    <h4>앞서 입력한 내용</h4>
+
+                    <div class="summary-list">
+                        <div>
+                            <span>내 차종</span>
+                            <strong id="option-car-model"></strong>
+                        </div>
+                        <div>
+                            <span>이상 증상</span>
+                            <strong id="option-symptom"></strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="frequency-field">
+                    <label for="frequency-range">증상 발생 빈도</label>
+
+                    <input
+                        id="frequency-range"
+                        name="frequency"
+                        type="range"
+                        min="0"
+                        max="2"
+                        step="1"
+                        value="1"
+                        aria-valuetext="가끔">
+
+                    <div class="frequency-labels" aria-hidden="true">
+                        <span>한 번</span>
+                        <span>가끔</span>
+                        <span>자주</span>
+                    </div>
+
+                    <output id="frequency-value" for="frequency-range">가끔</output>
+                </div>
+
+                <label><input type="checkbox" id="warning-option" name="warning" value="seen" aria-controls="warning-options" aria-expanded="false">이상 증상이 발생했을 때 경고등이 켜졌습니다.</label>
 
                 <fieldset id="warning-options" hidden>
                     <legend>경고등 색상</legend>
@@ -305,10 +340,12 @@
                         <span>잘 모르겠음</span>
                     </label>
                 </fieldset>
+
                 <div class="step-actions">
                     <button id="option-prev" class="button secondary-button" type="button">이전</button>
                     <button id="option-next" class="button primary-button" type="button">작성 내용 확인하기</button>
                 </div>
+
             </section>
 
             <section class="step" data-step="3" hidden>
@@ -322,8 +359,23 @@
                 </div>
 
                 <div class="step-actions">
-                    <button id="summary-prev" class="button secondary-button" type="button">수정하기</button>
-                    <button id="finish-button" class="button primary-button" type="submit">메모 작성 완료하기</button>
+                    <button id="summary-edit-symptom"
+                            class="button secondary-button"
+                            type="button">
+                        차종·증상 수정
+                    </button>
+
+                    <button id="summary-prev"
+                            class="button secondary-button"
+                            type="button">
+                        빈도·경고등 수정
+                    </button>
+
+                    <button id="finish-button"
+                            class="button primary-button"
+                            type="submit">
+                        메모 작성 완료하기
+                    </button>
                 </div>
 
             </section>

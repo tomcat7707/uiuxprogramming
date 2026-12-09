@@ -298,6 +298,7 @@ const formData = {
 
 // 13주차 - 작성 중인 상담 메모 임시 보관
 let currentStep = 0;
+let returnToSummary = false;
 
 const draftKey = "car-memo-draft-v1";
 const draftStatus = document.querySelector("#draft-status");
@@ -316,7 +317,8 @@ function getDraftValues() {
         frequency: frequencyRange.value,
         warning: warningOption.checked,
         warningColor: document.querySelector('input[name="warning-color"]:checked').value,
-        step: currentStep
+        step: currentStep,
+        returnToSummary: returnToSummary
     };
 }
 
@@ -409,6 +411,9 @@ function restoreDraft() {
     const step = validStep && symptomInput.value.trim().length >= 2
         ? draft.step : 0;
 
+    returnToSummary =
+        step === 0 && draft.returnToSummary === true;
+
     if (step === 2) updateSummary();
 
     agreeCheck.checked = true;
@@ -462,18 +467,40 @@ discardDialog.addEventListener("cancel", (event) => {
     draftDiscard.focus();
 });
 
+
 function showStep(index, save = true) {
     currentStep = index;
 
-    flowSteps.forEach((step, i) => { step.hidden = i !== index; });
+    flowSteps.forEach((step, i) => {
+        step.hidden = i !== index;
+    });
+
     progressItems.forEach((item, i) => {
         item.classList.toggle("is-active", i === index);
     });
+
+    if (index === 0) {
+        symptomNext.textContent = returnToSummary
+            ? "수정 내용 확인하기"
+            : "발생 빈도 선택하기";
+    }
+
+    if (index === 1) {
+
+        updateFrequencyDisplay();
+
+        document.querySelector("#option-car-model").textContent =
+            nicknameInput.value.trim() || "미입력";
+
+        document.querySelector("#option-symptom").textContent =
+            symptomInput.value.trim();
+    }
 
     if (save && index <= 2) {
         saveDraft();
     }
 }
+
 
 const startDialog = document.querySelector("#start-dialog");
 const dialogBack = document.querySelector("#dialog-back");
@@ -564,15 +591,40 @@ symptomInput.addEventListener("input", () => {
 
 updateSymptomExperience();
 
+
 symptomNext.addEventListener("click", () => {
     if (!validateSymptom()) return;
+
+    if (returnToSummary) {
+        returnToSummary = false;
+
+        updateSummary();
+        showStep(2);
+
+        document.querySelector('.step[data-step="3"] h3').focus();
+        return;
+    }
+
     showStep(1);
 });
 
 
-frequencyRange.addEventListener("input", () => {
-    frequencyValue.value = frequencyValues[frequencyRange.value];
-});
+
+
+function updateFrequencyDisplay() {
+    const selectedFrequency =
+        frequencyValues[frequencyRange.value];
+
+    frequencyValue.value = selectedFrequency;
+
+    frequencyRange.setAttribute(
+        "aria-valuetext",
+        selectedFrequency
+    );
+}
+
+frequencyRange.addEventListener("input", updateFrequencyDisplay);
+
 
 function syncWarningOptions() {
     const open = warningOption.checked;
@@ -612,9 +664,29 @@ optionNext.addEventListener("click", () => {
     document.querySelector('.step[data-step="3"] h3').focus();
 });
 
-summaryPrev.addEventListener("click", () => showStep(1));
+
+const summaryEditSymptom = document.querySelector("#summary-edit-symptom");
+
+summaryEditSymptom.addEventListener("click", () => {
+    if (isSubmitting) return;
+
+    returnToSummary = true;
+    showStep(0);
+    nicknameInput.focus();
+});
+
+summaryPrev.addEventListener("click", () => {
+    if (isSubmitting) return;
+
+    returnToSummary = false;
+    showStep(1);
+    frequencyRange.focus();
+});
+
 
 function resetMemoForm() {
+    returnToSummary = false;
+
     clearDraft();
 
     formData.symptom = "";
