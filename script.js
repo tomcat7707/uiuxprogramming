@@ -218,6 +218,8 @@ memoForm.addEventListener("submit", (event) => {
             completeWarning.textContent = summaryWarning.textContent;
         }
 
+        currentCompletedMemoId = nextMemoId++;
+
         clearDraft();
 
         setSubmitState("success", "상담 메모 작성이 완료되었습니다.");
@@ -634,17 +636,21 @@ const savedSymptom = document.querySelector("#saved-symptom");
 const savedFrequency = document.querySelector("#saved-frequency");
 const savedWarning = document.querySelector("#saved-warning");
 
-const savedMemo = {
-    symptom: "",
-    frequency: "",
-    warning: ""
-};
 
-let hasSavedMemo = false;
+// 기말과제 - 여러 건의 상담 메모 관리
+const savedMemos = [];
 
+let nextMemoId = 1;
+let currentCompletedMemoId = null;
 
 const filterButtons = document.querySelectorAll(".memo-filters .filter-button");
 let currentFilter = "all";
+
+const frequencyFilters = {
+    once: "한 번",
+    sometimes: "가끔",
+    often: "자주"
+};
 
 filterButtons.forEach((button) => {
     button.addEventListener("click", () => {
@@ -656,34 +662,29 @@ filterButtons.forEach((button) => {
             item.classList.toggle("is-active", selected);
             item.setAttribute("aria-pressed", String(selected));
         });
+
         renderSavedMemos();
     });
 });
 
 
+// 선택한 조건에 해당하는 메모 가져오기
 function getVisibleMemos() {
-    if (!hasSavedMemo) {
-        return [];
+    if (currentFilter === "all") {
+        return savedMemos;
     }
 
-    const frequencyFilters = {
-        once: "한 번",
-        sometimes: "가끔",
-        often: "자주"
-    };
-
-    if (currentFilter === "all" ||
-        savedMemo.frequency === frequencyFilters[currentFilter]) {
-        return [savedMemo];
-    }
-
-    return [];
+    return savedMemos.filter((memo) =>
+        memo.frequency === frequencyFilters[currentFilter]
+    );
 }
 
-// 12주차 - 상담 메모 카드 생성
+
+// 상담 메모 카드 생성
 function createMemoCard(memo) {
     const card = document.createElement("li");
     card.className = "memo-card";
+    card.dataset.memoId = memo.id;
 
     const state = document.createElement("p");
     state.className = "memo-state";
@@ -716,70 +717,92 @@ function createMemoCard(memo) {
     return card;
 }
 
+
+// 보관함 화면 갱신
 function renderSavedMemos() {
     const visibleMemos = getVisibleMemos();
 
-
-    const selectedFilter = document.querySelector(
-        '.memo-filters .filter-button[aria-pressed="true"]'
-    );
-    const filterName = selectedFilter.textContent.trim();
-
-    memoCount.textContent = visibleMemos.length > 0
-        ? `${filterName} 조건의 상담 메모 ${visibleMemos.length}건이 표시됩니다.`
-        : `${filterName} 조건의 상담 메모가 없습니다.`;
+    memoCount.textContent =
+        `전체 ${savedMemos.length}건 중 ${visibleMemos.length}건이 표시됩니다.`;
 
     savedMemoList.replaceChildren();
+    savedMemoContent.hidden = true;
 
     visibleMemos.forEach((memo) => {
         savedMemoList.append(createMemoCard(memo));
     });
 
-    if (visibleMemos.length === 0) {
-        savedMemoContent.hidden = true;
-    }
-
-    if (!hasSavedMemo) {
+    if (savedMemos.length === 0) {
         memoStorageMessage.textContent =
             "아직 보관된 메모가 없습니다. 상담 메모를 작성한 뒤 임시 보관해 주세요.";
     } else if (visibleMemos.length === 0) {
         memoStorageMessage.textContent =
-            "선택한 발생 빈도에 해당하는 메모가 없습니다. 다른 발생 빈도를 선택해 보세요.";
+            "선택한 발생 빈도에 해당하는 메모가 없습니다.";
     } else {
         memoStorageMessage.textContent =
-            "상담 메모 1건이 임시 보관되어 있습니다.";
+            `상담 메모 ${savedMemos.length}건이 임시 보관되어 있습니다.`;
     }
 }
 
 
+// 작성 완료된 상담 메모 보관
 function handleSaveMemoClick() {
-    if (hasSavedMemo) {
-        saveMemoMessage.textContent = "이미 보관된 메모가 있습니다. 먼저 보관을 취소해 주세요.";
+    if (currentStep !== 3 || currentCompletedMemoId === null) {
         return;
     }
 
-    savedMemo.symptom = completeSymptom.textContent;
-    savedMemo.frequency = completeFrequency.textContent;
-    savedMemo.warning = completeWarning.textContent;
+    const alreadySaved = savedMemos.some((memo) =>
+        memo.id === currentCompletedMemoId
+    );
 
-    hasSavedMemo = true;
+    if (alreadySaved) {
+        saveMemoMessage.textContent =
+            "이미 보관한 상담 메모입니다.";
+        return;
+    }
 
-    saveMemoMessage.textContent = "상담 메모를 임시 보관했습니다.";
+    const memo = {
+        id: currentCompletedMemoId,
+        symptom: completeSymptom.textContent,
+        frequency: completeFrequency.textContent,
+        warning: completeWarning.textContent
+    };
+
+    savedMemos.unshift(memo);
+
+    saveMemoMessage.textContent =
+        "상담 메모를 임시 보관했습니다.";
+
     renderSavedMemos();
 }
 
 saveMemoButton.addEventListener("click", handleSaveMemoClick);
 
-// 12주차 - 카드 버튼의  처리
+
+// 선택한 상담 메모 열기 및 보관 취소
 savedMemoList.addEventListener("click", (event) => {
     const button = event.target.closest("button");
 
     if (!button) return;
 
+    const card = button.closest(".memo-card");
+
+    if (!card) return;
+
+    const memoId = Number(card.dataset.memoId);
+
+    const memoIndex = savedMemos.findIndex((memo) =>
+        memo.id === memoId
+    );
+
+    if (memoIndex === -1) return;
+
+    const memo = savedMemos[memoIndex];
+
     if (button.dataset.action === "open") {
-        savedSymptom.textContent = savedMemo.symptom;
-        savedFrequency.textContent = savedMemo.frequency;
-        savedWarning.textContent = savedMemo.warning;
+        savedSymptom.textContent = memo.symptom;
+        savedFrequency.textContent = memo.frequency;
+        savedWarning.textContent = memo.warning;
 
         savedMemoContent.hidden = false;
         return;
@@ -787,28 +810,16 @@ savedMemoList.addEventListener("click", (event) => {
 
     if (button.dataset.action !== "cancel") return;
 
-    savedMemo.symptom = "";
-    savedMemo.frequency = "";
-    savedMemo.warning = "";
+    savedMemos.splice(memoIndex, 1);
 
-    hasSavedMemo = false;
+    if (memoId === currentCompletedMemoId) {
+        saveMemoMessage.textContent = "";
+    }
 
-    savedSymptom.textContent = "";
-    savedFrequency.textContent = "";
-    savedWarning.textContent = "";
+    renderSavedMemos();
 
-    savedMemoContent.hidden = true;
-
-    // 보관 취소 후 전체 필터로 초기화
-    const allFilterButton = document.querySelector(
-        '.memo-filters .filter-button[data-filter="all"]'
-    );
-
-    allFilterButton.click();
-
-    // 취소 결과 안내 및 초점 이동
     memoStorageMessage.textContent =
-        "메모 보관을 취소했습니다. 현재 보관된 메모가 없습니다.";
+        `메모 보관을 취소했습니다. 현재 ${savedMemos.length}건이 보관되어 있습니다.`;
 
     memoStorageMessage.focus();
 });
