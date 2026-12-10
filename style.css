@@ -66,13 +66,6 @@ p {
     line-height: 1.7;
 }
 
-.subscribe-card {
-    margin-top: 32px;
-    padding: 24px;
-    border: 1px solid #d7d4f6;
-    border-radius: 12px;
-    background-color: #f4f3ff;
-}
 
 .button {
     min-height: 48px;
@@ -112,7 +105,6 @@ p {
     outline-offset: 3px;
 }
 
-input[type="email"]:focus,
 input[type="text"]:focus {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
@@ -225,7 +217,7 @@ form {
   max-width: 570px;
 }
 
-input[type="email"], input[type="text"] {
+input[type="text"] {
   display: block;
   width: 100%;
   margin-top: 8px;
@@ -261,11 +253,7 @@ input[type="email"], input[type="text"] {
     margin-top: 10px;
 }
 
-.email-field {
-    flex: 1;
-    margin: 0;
-    font-weight: 700;
-}
+
 
 .event-grid {
     display: grid;
@@ -330,8 +318,7 @@ body.dark .site-nav a:hover {
 }
 
 body.dark .feature-card,
-body.dark .event-card,
-body.dark .subscribe-card {
+body.dark .event-card {
     background-color: #50515f;
     border-color: #2d2e38;
 }
@@ -713,7 +700,7 @@ body.dark .training-flow {
         grid-template-columns: 1fr;
     }
 
-    /* 이메일 입력창과 버튼을 한 열로 배치 */
+    /* 모바일 폼 요소를 세로로 배치 */
     form {
         flex-direction: column;
         align-items: stretch;
@@ -751,24 +738,6 @@ body.dark .training-flow {
 
 } /* 768px 미디어 쿼리 끝 */
 
-#subscribeMessage {
-    margin-top: 16px;
-    color: #555763;
-}
-
-#subscribeMessage.isSuccess {
-    color: #245c3a;
-    background-color: #e7f7ed;
-    padding: 12px;
-    border-radius: 10px;
-    font-weight: 700;
-}
-
-#subscribeButton:disabled {
-    color: #ffffff;
-    background-color: #a8a8b2;
-    cursor: not-allowed;
-}
 
 
 /* 10주차 - 600px 이하 모바일 메뉴 */
@@ -805,9 +774,7 @@ body.dark h2 {
     color: #cbc8ff;
 }
 
-body.dark #subscribeMessage {
-    color: #e5e4f0;
-}
+
 
 
 .site-nav a[aria-current="location"],
@@ -886,11 +853,6 @@ body.dark .training-flow #symptom-field.has-error #symptom-count {
 
 /* 11주차 - 어두운 테마의 상태 안내 대비 개선 */
 
-/* 이메일 신청 완료 */
-body.dark #subscribeMessage.isSuccess {
-    color: #a2f0c7;
-    background-color: #2b493d;
-}
 
 /* 메모 작성 처리 실패 */
 body.dark .training-flow .submit-status.has-error {
@@ -1205,5 +1167,54 @@ body.dark #start-dialog-title:focus {
 
     #delete-memo-dialog .dialog-actions button {
         width: 100%;
+    }
+}
+
+
+/* 기말과제 - 화면 테마 설정 */
+.theme-setting {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+}
+
+.theme-setting .button {
+    width: 100%;
+    min-height: 44px;
+    font-family: inherit;
+    font-size: 15px;
+}
+
+/* PC 사이드바의 화면 테마 버튼 */
+@media (min-width: 901px) {
+    .theme-setting {
+        border-top-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .theme-setting .button {
+        background-color: transparent;
+        color: var(--sidebar-text);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .theme-setting .button:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .theme-setting .button:focus-visible {
+        outline: 3px solid #b9b4ef;
+        outline-offset: 3px;
+    }
+}
+
+/* 태블릿 및 모바일 화면 */
+@media (max-width: 900px) {
+    .theme-setting {
+        margin-top: 16px;
+        padding-top: 16px;
+    }
+
+    .theme-setting .button {
+        width: auto;
     }
 }

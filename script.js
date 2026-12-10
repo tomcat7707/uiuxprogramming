@@ -1,62 +1,55 @@
 const serviceName = "차와 함께 오래";
-let isSubscribed = false;
-let submitCount = 0;
 
-function makeSubscribeMessage(email, subscribed) {
-    if (subscribed === true) {
-        return email + "로 신청이 완료되었습니다.";
-    }
-
-    return "이메일을 입력한 뒤 신청해 주세요.";
-}
-
-const subscribeForm = document.querySelector("#subscribeForm");
-const emailInput = document.querySelector("#email");
-const subscribeButton = document.querySelector("#subscribeButton");
-const subscribeMessage = document.querySelector("#subscribeMessage");
-
-function handleSubscribe(event) {
-    event.preventDefault();
-
-    const subscriberEmail = emailInput.value.trim();
-
-    if (!subscriberEmail) {
-        subscribeMessage.textContent =
-            "이메일을 입력한 뒤 신청해 주세요.";
-        emailInput.focus();
-        return;
-    }
-
-    isSubscribed = true;
-    submitCount += 1;
-
-    subscribeMessage.textContent =
-        makeSubscribeMessage(subscriberEmail, isSubscribed);
-
-    subscribeMessage.classList.add("isSuccess");
-
-    subscribeButton.textContent = "신청 완료";
-    subscribeButton.disabled = true;
-}
-
-subscribeForm.addEventListener("submit", handleSubscribe);
 
 const themeButton = document.querySelector("#theme-button");
 const nicknameInput = document.querySelector("#nickname");
 const nicknameCount = document.querySelector("#nickname-count");
-const agreeCheck = document.querySelector("#agree-check");
-const agreeMessage = document.querySelector("#agree-message");
 const startButton = document.querySelector("#start-button");
 
-function handleThemeClick() {
-    const isDark = document.body.classList.toggle("dark");
+
+// 기말과제 - 화면 테마 설정 저장 및 복구
+const themeKey = "car-theme-v1";
+
+// 화면 테마 적용
+function applyTheme(isDark) {
+    document.body.classList.toggle("dark", isDark);
 
     themeButton.textContent = isDark
         ? "밝은 테마로 바꾸기"
         : "어두운 테마로 바꾸기";
 }
 
+// 저장한 테마 설정 불러오기
+function restoreTheme() {
+    try {
+        const savedTheme = localStorage.getItem(themeKey);
+
+        applyTheme(savedTheme === "dark");
+    } catch {
+        applyTheme(false);
+    }
+}
+
+// 화면 테마 변경 및 저장
+function handleThemeClick() {
+    const isDark = !document.body.classList.contains("dark");
+
+    applyTheme(isDark);
+
+    try {
+        localStorage.setItem(
+            themeKey,
+            isDark ? "dark" : "light"
+        );
+    } catch {
+        // 저장에 실패해도 현재 화면의 테마는 유지
+    }
+}
+
 themeButton.addEventListener("click", handleThemeClick);
+
+restoreTheme();
+
 
 function handleNicknameInput() {
     const maxLength = nicknameInput.maxLength;
@@ -67,24 +60,6 @@ function handleNicknameInput() {
 
 nicknameInput.addEventListener("input", handleNicknameInput);
 
-function handleAgreeChange() {
-    const agreed = agreeCheck.checked;
-
-    startButton.disabled = !agreed;
-
-    agreeMessage.textContent = agreed
-        ? "상담 메모 작성을 시작할 수 있습니다."
-        : "체크하면 상담 메모 작성을 시작할 수 있습니다.";
-
-
-    if (agreed) {
-        agreeMessage.classList.add("is-ready");
-    } else {
-        agreeMessage.classList.remove("is-ready");
-    }
-}
-
-agreeCheck.addEventListener("change", handleAgreeChange);
 
 const tabs = document.querySelectorAll(".tab");
 const panels = document.querySelectorAll(".panel");
@@ -128,13 +103,18 @@ const menuToggle = document.querySelector("#menu-toggle");
 const mainNav = document.querySelector("#main-nav");
 
 
+
 function updateCurrentNav() {
     const currentHash = window.location.hash;
 
+    const activeHash =
+        !currentHash || currentHash === "#top"
+            ? "#about"
+            : currentHash;
+
     navLinks.forEach((link) => {
-        const current = currentHash
-            ? link.getAttribute("href") === currentHash
-            : link === navLinks[0];
+        const current =
+            link.getAttribute("href") === activeHash;
 
         link.classList.toggle("is-current", current);
 
@@ -144,10 +124,18 @@ function updateCurrentNav() {
             link.removeAttribute("aria-current");
         }
     });
-    const currentLink = document.querySelector('.site-nav a[aria-current="location"]');
-    const pageName = currentLink ? currentLink.textContent.trim() : "홈";
+
+    const currentLink = document.querySelector(
+        '.site-nav a[aria-current="location"]'
+    );
+
+    const pageName = currentLink
+        ? currentLink.textContent.trim()
+        : "홈";
+
     document.title = pageName + " | 차와 함께 오래";
 }
+
 
 window.addEventListener("hashchange", updateCurrentNav);
 updateCurrentNav();
@@ -172,13 +160,24 @@ document.addEventListener("keydown", (event) => {
     menuToggle.focus();
 });
 
+
 navLinks.forEach((link) => {
-    link.addEventListener("click", () => {
+    link.addEventListener("click", (event) => {
         mainNav.classList.remove("is-open");
         menuToggle.textContent = "메뉴 열기";
         menuToggle.setAttribute("aria-expanded", "false");
+
+        // 이미 작성 화면이 열려 있으면 현재 단계로 이동
+        if (
+            link.getAttribute("href") === "#memo-start" &&
+            !trainingFlow.hidden
+        ) {
+            event.preventDefault();
+            focusCurrentMemoStep();
+        }
     });
 });
+
 
 
 const trainingFlow = document.querySelector("#training-flow");
@@ -428,8 +427,6 @@ function restoreDraft() {
 
     if (step === 2) updateSummary();
 
-    agreeCheck.checked = true;
-    handleAgreeChange();
     trainingFlow.hidden = false;
 
     showStep(step, false);
@@ -439,8 +436,34 @@ function restoreDraft() {
 
     draftDiscard.hidden = currentStep === 3;
 
-    trainingFlow.scrollIntoView({ block: "start" });
+    // 작성 상태는 복구하되 사용자가 지정한 이동 경로를 우선함
+
+    const currentHash = window.location.hash;
+
+    if (!currentHash || currentHash === "#memo-start") {
+        if (!currentHash) {
+            history.replaceState(null, "", "#memo-start");
+        }
+
+        updateCurrentNav();
+
+        trainingFlow.scrollIntoView({ block: "start" });
+
+    } else if (
+        ["#about", "#steps", "#memo-storage", "#top"].includes(currentHash)
+    ) {
+        // 작성 화면 복구 후 지정된 메뉴 위치로 이동
+        requestAnimationFrame(() => {
+            const target = document.querySelector(currentHash);
+
+            if (target) {
+                target.scrollIntoView({ block: "start" });
+            }
+        });
+    }
 }
+
+
 
 function clearDraft() {
     try {
@@ -550,34 +573,88 @@ const startDialog = document.querySelector("#start-dialog");
 const dialogBack = document.querySelector("#dialog-back");
 const dialogConfirm = document.querySelector("#dialog-confirm");
 
-function resetMemoPreparation() {
-    agreeCheck.checked = false;
-    trainingFlow.hidden = true;
-    handleAgreeChange();
-    agreeCheck.focus();
+
+// 기말과제 - 상담 메모 작성 시작 및 이어서 작성
+const sidebarCta = document.querySelector(".sidebar-cta");
+
+let startTrigger = null;
+
+function focusCurrentMemoStep() {
+
+    // 상담 메모 작성 메뉴와 주소 상태 연동
+    if (window.location.hash !== "#memo-start") {
+        history.pushState(null, "", "#memo-start");
+    }
+
+    updateCurrentNav();
+
+    trainingFlow.scrollIntoView({ block: "start" });
+
+    if (currentStep === 0) {
+        nicknameInput.focus({ preventScroll: true });
+    } else if (currentStep === 1) {
+        frequencyRange.focus({ preventScroll: true });
+    } else if (currentStep === 2) {
+        flowSteps[2].querySelector("h3").focus({ preventScroll: true });
+    } else if (currentStep === 3) {
+        const target = saveMemoButton.disabled
+            ? restartButton
+            : saveMemoButton;
+
+        target.focus({ preventScroll: true });
+    }
 }
 
-startButton.addEventListener("click", () => {
-    if (!agreeCheck.checked) return;
+function openMemoStart(trigger) {
+    if (!trainingFlow.hidden) {
+        focusCurrentMemoStep();
+        return;
+    }
+
+    startTrigger = trigger;
+
     startDialog.showModal();
 
     document.querySelector("#start-dialog-title").focus();
+}
+
+startButton.addEventListener("click", () => {
+    openMemoStart(startButton);
 });
 
-dialogBack.addEventListener("click", () => {
+sidebarCta.addEventListener("click", (event) => {
+    event.preventDefault();
+    openMemoStart(sidebarCta);
+});
+
+// 작성 시작 취소
+function cancelMemoStart() {
+    const trigger = startTrigger;
+
     startDialog.close();
-    resetMemoPreparation();
+    startTrigger = null;
+
+    if (trigger && trigger.isConnected) {
+        trigger.focus();
+    }
+}
+
+dialogBack.addEventListener("click", cancelMemoStart);
+
+
+startDialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    cancelMemoStart();
 });
 
-
-startDialog.addEventListener("cancel", resetMemoPreparation);
 dialogConfirm.addEventListener("click", () => {
-    if (!agreeCheck.checked) return;
     startDialog.close();
+    startTrigger = null;
+
     trainingFlow.hidden = false;
+
     showStep(0);
-    trainingFlow.scrollIntoView({ behavior: "smooth" });
-    symptomInput.focus();
+    focusCurrentMemoStep();
 });
 
 
