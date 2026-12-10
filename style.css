@@ -21,6 +21,8 @@ body {
     font-family: "Noto Sans KR", sans-serif;
     font-size: 18px;
     line-height: 1.6;
+    word-break: keep-all;
+    overflow-wrap: break-word;
 }
 
 .feature-list {
@@ -130,7 +132,7 @@ header {
 }
 
 section {
-  margin-top: 56px;
+  margin-top: 40px;
 }
 
 .site-nav {
@@ -269,33 +271,7 @@ input[type="text"] {
     background-color: #ffffff;
 }
 
-.event-card label:not(.agree-row) {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: 700;
-}
 
-.event-card input[type="text"] {
-    width: 100%;
-}
-
-.agree-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-}
-
-.agree-row input {
-    flex: 0 0 auto;
-    margin-top: 6px;
-    width: auto;
-}
-
-#start-button:disabled {
-    color: #454854;
-    background-color: #d9dbe3;
-    cursor: not-allowed;
-}
 
 body.dark {
     color: #f4f4f8;
@@ -323,19 +299,6 @@ body.dark .event-card {
     border-color: #2d2e38;
 }
 
-#agree-message {
-    padding: 12px;
-    border-radius: 10px;
-    background-color: #ecebf2;
-    color: #555763;
-}
-
-#agree-message.is-ready {
-    color: #245c3a;
-    background-color: #e7f7ed;
-    font-weight: 700;
-}
-
 .tabs {
     display: flex;
     flex-wrap: wrap;
@@ -344,12 +307,17 @@ body.dark .event-card {
 }
 
 .tab {
+    min-height: 48px;
+    padding: 10px 18px;
+    border: 1px solid #deddea;
+    border-bottom: 4px solid transparent;
+    border-radius: 8px;
     color: #5b5870;
     background-color: #ffffff;
-    border: 1px solid #deddea;
-
-    padding: 10px 14px;
-    border-radius: 8px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
 }
 
 .tab:hover {
@@ -370,6 +338,14 @@ body.dark .event-card {
     border: 1px solid #deddea;
     border-radius: 12px;
     background-color: #f4f3ff;
+}
+
+.panel h3 {
+    margin: 0 0 12px;
+}
+
+.panel p {
+    margin: 0;
 }
 
 .panel[hidden] {
@@ -671,7 +647,7 @@ body.dark .training-flow {
     }
 
     section {
-        margin-top: 40px;
+        margin-top: 32px;
     }
 
     h1 {
@@ -683,9 +659,26 @@ body.dark .training-flow {
     }
 
     /* 서비스 소개의 글과 이미지를 한 열로 배치 */
-    .about-layout {
-        flex-direction: column;
-        align-items: stretch;
+   .about-layout {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+    }
+
+    #about > h2 {
+        margin: 0 0 20px;
+    }
+
+    .about-text h3 {
+        margin: 0 0 12px;
+    }
+
+    .about-text p {
+        margin: 0;
+    }
+
+    .service-image {
+        width: 100%;
     }
 
 
@@ -715,14 +708,18 @@ body.dark .training-flow {
         min-height: 48px;
     }
 
-        .tabs {
-        flex-direction: column;
-        align-items: stretch;
+    .tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
     }
 
     .tab {
         width: 100%;
-        text-align: left;
+        min-height: 48px;
+        padding: 10px 6px;
+        font-size: 16px;
+        text-align: center;
     }
 
     .training-flow {padding: 20px;}
@@ -731,8 +728,9 @@ body.dark .training-flow {
 
     #start-dialog .dialog-actions button,
     #discard-dialog .dialog-actions button {width: 100%;}
-    .training-flow .step-actions {flex-direction: column-reverse;}
-    .training-flow .step-actions button {width: 100%;}
+    .training-flow .complete-step .step-actions {
+        flex-direction: column;
+    }
     .training-flow input[type="checkbox"],
     .training-flow input[type="radio"] {width: auto;}
 
@@ -1207,14 +1205,57 @@ body.dark #start-dialog-title:focus {
     }
 }
 
-/* 태블릿 및 모바일 화면 */
+
+/* 기말과제 - 태블릿 및 모바일 헤더 개선 */
 @media (max-width: 900px) {
+    header {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        gap: 12px;
+        padding-top: 24px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    header h1 {
+        grid-column: 1 / -1;
+        margin: 0;
+        font-size: 30px;
+    }
+
+    header p {
+        grid-column: 1 / -1;
+        margin: 0;
+        font-size: 15px;
+    }
+
+    .menu-toggle {
+        grid-column: 1;
+        grid-row: 3;
+        margin: 0;
+        font-size: 15px;
+    }
+
     .theme-setting {
-        margin-top: 16px;
-        padding-top: 16px;
+        grid-column: 2;
+        grid-row: 3;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        min-width: 0;
     }
 
     .theme-setting .button {
         width: auto;
+        max-width: 100%;
+        font-size: 14px;
+        padding: 10px 12px;
+    }
+
+    .site-nav {
+        grid-column: 1 / -1;
+        grid-row: 4;
+        margin-top: 0;
     }
 }

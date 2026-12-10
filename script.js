@@ -852,6 +852,7 @@ function resetMemoForm() {
 
     saveMemoButton.textContent = "메모 저장하기";
     saveMemoButton.disabled = false;
+    editCompletedButton.hidden = false;
 
     saveMemoMessage.textContent =
         "아직 저장하지 않은 메모입니다.";
@@ -885,6 +886,25 @@ const saveMemoButton = document.querySelector("#save-memo-button");
 const saveMemoMessage = document.querySelector("#save-memo-message");
 const memoStorageMessage = document.querySelector("#memo-storage-message");
 const memoCount = document.querySelector("#memo-count");
+
+const editCompletedButton =
+    document.querySelector("#edit-completed-button");
+
+// 저장 전 작성 내용 수정
+editCompletedButton.addEventListener("click", () => {
+    if (currentStep !== 3 || saveMemoButton.disabled) return;
+
+    currentCompletedMemoId = null;
+    returnToSummary = false;
+
+    saveMemoMessage.textContent =
+        "아직 저장하지 않은 메모입니다.";
+
+    setSubmitState("idle", "");
+    updateSummary();
+    showStep(2);
+    focusCurrentMemoStep();
+});
 
 const savedMemoList = document.querySelector("#saved-memo-list");
 
@@ -1196,6 +1216,7 @@ function handleSaveMemoClick() {
 
     saveMemoButton.textContent = "저장 완료";
     saveMemoButton.disabled = true;
+    editCompletedButton.hidden = true;
 
     currentFilter = "all";
 
@@ -1283,6 +1304,7 @@ function deleteSavedMemo(memoId) {
     if (memoId === currentCompletedMemoId) {
         saveMemoButton.textContent = "메모 저장하기";
         saveMemoButton.disabled = false;
+        editCompletedButton.hidden = false;
 
         saveMemoMessage.textContent =
             "아직 저장하지 않은 메모입니다.";
