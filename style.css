@@ -406,7 +406,8 @@ body.dark .panel {
 }
 
 #start-dialog,
-#discard-dialog {
+#discard-dialog,
+#delete-memo-dialog {
     width: min(520px, calc(100% - 32px));
     max-width: none;
     padding: 24px;
@@ -417,15 +418,29 @@ body.dark .panel {
 }
 
 #start-dialog::backdrop,
-#discard-dialog::backdrop { background: rgba(30, 20, 39, 0.6);}
+#discard-dialog::backdrop,
+#delete-memo-dialog::backdrop {
+    background: rgba(30, 20, 39, 0.6);
+}
 
 #start-dialog .dialog-actions,
-#discard-dialog .dialog-actions {display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px;}
+#discard-dialog .dialog-actions,
+#delete-memo-dialog .dialog-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
 
 body.dark #start-dialog,
-body.dark #discard-dialog {background: #50515f; color: #ffffff;}
+body.dark #discard-dialog,
+body.dark #delete-memo-dialog {
+    background: #50515f;
+    color: #ffffff;
+}
 
-#discard-dialog button:focus {
+#discard-dialog button:focus,
+#delete-memo-dialog button:focus {
     outline: 3px solid var(--focus);
     outline-offset: 3px;
 }
@@ -604,6 +619,8 @@ body.dark .choice-card input:checked + span {
     list-style: none;
     padding: 0;
     margin: 16px 0;
+    display: grid;
+    gap: 16px;
 }
 
 .memo-card {
@@ -1110,4 +1127,83 @@ body.dark #start-dialog-title:focus {
     text-align: center;
     font-size: 12px;
     line-height: 18px;
+}
+
+
+/* 기말과제 - 상담 메모 상세 보기 */
+.memo-detail {
+    margin-top: 20px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background-color: var(--surface-soft);
+}
+
+.memo-detail[hidden] {
+    display: none;
+}
+
+.memo-detail h4 {
+    margin: 0 0 12px;
+}
+
+.memo-detail .summary-list {
+    margin: 0;
+}
+
+.memo-detail .summary-list > div:last-child {
+    border-bottom: 0;
+}
+
+.memo-detail .summary-list strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: right;
+}
+
+.memo-card .step-actions {
+    flex-wrap: wrap;
+}
+
+
+/* 기말과제 - 모바일 상담 메모 카드 개선 */
+@media (max-width: 768px) {
+    .memo-card .step-actions {
+        flex-direction: column;
+    }
+
+    .memo-detail .summary-list > div > span {
+        flex-shrink: 0;
+    }
+
+    .memo-detail .summary-list > div:nth-child(3) {
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .memo-detail .summary-list > div:nth-child(3) strong {
+        text-align: left;
+    }
+}
+
+
+/* 기말과제 - 저장 메모 삭제 확인 */
+#delete-memo-target {
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background-color: var(--surface-soft);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+@media (max-width: 768px) {
+    #delete-memo-dialog .dialog-actions {
+        flex-direction: column;
+    }
+
+    #delete-memo-dialog .dialog-actions button {
+        width: 100%;
+    }
 }

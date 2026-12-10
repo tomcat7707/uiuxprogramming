@@ -44,7 +44,7 @@
             <ul>
                 <li><a href="#steps">이용 방법</a></li>
                 <li><a href="#memo-start">상담 메모 작성</a></li>
-                <li><a href="#memo-storage">임시 보관함</a></li>
+                <li><a href="#memo-storage">저장한 메모</a></li>
             </ul>
         </nav>
 
@@ -141,7 +141,7 @@
             <ol class="steps-list">
                 <li>차량에서 느낀 이상 증상을 입력하기</li>
                 <li>발생 빈도와 경고등 정보를 선택하기</li>
-                <li>작성한 내용을 확인하고 필요하면 임시 보관하기</li>
+                <li>작성한 내용을 확인하고 필요하면 저장하기</li>
             </ol>
 
         </section>
@@ -187,8 +187,8 @@
             <p>
                 작성한 내용은 정비소 상담에 참고하는 용도입니다.
                 작성 중인 메모는 같은 탭에서 새로고침해도 유지됩니다.
-                작성 완료 후 메모 한 건을 임시 보관할 수 있으며,
-                보관함의 메모는 새로고침하면 사라집니다.
+                작성한 상담 메모는 여러 건 저장할 수 있으며,
+                같은 브라우저에서 나중에 다시 확인할 수 있습니다.
             </p>
 
             <div class="dialog-actions">
@@ -215,6 +215,30 @@
 
                 <button id="discard-confirm" class="button primary-button" type="button">
                     지우고 다시 작성
+                </button>
+            </div>
+        </dialog>
+
+        <!-- 기말과제 - 저장된 상담 메모 삭제 확인 -->
+        <dialog id="delete-memo-dialog"
+                aria-labelledby="delete-memo-dialog-title"
+                aria-describedby="delete-memo-dialog-description delete-memo-target">
+
+            <h2 id="delete-memo-dialog-title">상담 메모를 삭제할까요?</h2>
+
+            <p id="delete-memo-target"></p>
+
+            <p id="delete-memo-dialog-description">
+                삭제한 메모는 다시 불러올 수 없습니다.
+            </p>
+
+            <div class="dialog-actions">
+                <button id="delete-memo-back" class="button secondary-button" type="button">
+                    취소
+                </button>
+
+                <button id="delete-memo-confirm" class="button primary-button" type="button">
+                    메모 삭제하기
                 </button>
             </div>
         </dialog>
@@ -393,14 +417,14 @@
 
                 <div class="step-actions">
                     <button id="save-memo-button" class="button primary-button" type="button">
-                        임시 보관하기
+                        메모 저장하기
                     </button>
                     <button id="restart-button" class="button secondary-button" type="button">
                         다시 작성하기
                     </button>
                 </div>
 
-                <p id="save-memo-message" aria-live="polite"></p>
+                <p id="save-memo-message" aria-live="polite">아직 저장하지 않은 메모입니다.</p>
 
             </section>
 
@@ -411,8 +435,8 @@
         </section>
 
         <section id="memo-storage" class="training-flow">
-            <h2>임시 보관한 상담 메모</h2>
-            <p>보관한 상담 메모는 현재 브라우저에 저장되며, 새로고침 후에도 다시 확인할 수 있습니다.</p>
+            <h2>저장한 상담 메모</h2>
+            <p>저장한 상담 메모는 현재 브라우저에서 다시 확인할 수 있습니다.</p>
 
             <div class="memo-filters" role="group"
                 aria-label="상담 메모 발생 빈도 필터">
@@ -444,23 +468,12 @@
             </p>
 
             <p id="memo-storage-message" aria-live="polite" tabindex="-1">
-                아직 보관된 메모가 없습니다.
-                상담 메모를 작성한 뒤 임시 보관해 주세요.
+                아직 저장된 메모가 없습니다.
+                상담 메모를 작성한 뒤 저장해 주세요.
             </p>
 
             <ul id="saved-memo-list" class="memo-list"></ul>
 
-            <div id="saved-memo-content" hidden>
-                <h3>보관된 메모 내용</h3>
-                <div class="summary-list">
-                    <div><span>작성 날짜</span><strong id="saved-date"></strong></div>
-                    <div><span>내 차종</span><strong id="saved-car-model"></strong></div>
-
-                    <div><span>이상 증상</span><strong id="saved-symptom"></strong></div>
-                    <div><span>발생 빈도</span><strong id="saved-frequency"></strong></div>
-                    <div><span>경고등 정보</span><strong id="saved-warning"></strong></div>
-                </div>
-            </div>
         </section>
 
         <section id="subscribe" class="subscribe-card"> <!-- 기존 차량 관리 알림 폼 -->

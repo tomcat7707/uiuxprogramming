@@ -230,10 +230,10 @@ memoForm.addEventListener("submit", (event) => {
         completeDate.textContent =
             formatMemoDate(currentCompletedAt);
 
-        clearDraft();
-
         setSubmitState("success", "상담 메모 작성이 완료되었습니다.");
         showStep(3);
+
+        saveDraft();
     }, 600);
 });
 
@@ -307,7 +307,17 @@ const draftDiscard = document.querySelector("#draft-discard");
 const discardDialog = document.querySelector("#discard-dialog");
 const discardBack = document.querySelector("#discard-back");
 const discardConfirm = document.querySelector("#discard-confirm");
+let discardTrigger = null;
 
+
+// 기말과제 - 저장된 상담 메모 삭제 확인
+const deleteMemoDialog = document.querySelector("#delete-memo-dialog");
+const deleteMemoTarget = document.querySelector("#delete-memo-target");
+const deleteMemoBack = document.querySelector("#delete-memo-back");
+const deleteMemoConfirm = document.querySelector("#delete-memo-confirm");
+
+let pendingDeleteMemoId = null;
+let deleteMemoTrigger = null;
 
 
 function getDraftValues() {
@@ -317,7 +327,7 @@ function getDraftValues() {
         frequency: frequencyRange.value,
         warning: warningOption.checked,
         warningColor: document.querySelector('input[name="warning-color"]:checked').value,
-        step: currentStep,
+        step: currentStep === 3 ? 2 : currentStep,
         returnToSummary: returnToSummary
     };
 }
@@ -340,12 +350,14 @@ function saveDraft() {
         return;
     }
 
-    draftDiscard.hidden = false;
+    draftDiscard.hidden = currentStep === 3;
 
     try {
         sessionStorage.setItem(draftKey, JSON.stringify(draft));
 
-        const savedMessage = "작성 중인 내용을 저장했어요.";
+        const savedMessage = currentStep === 3
+            ? "새로고침하면 3단계부터 이어서 작성할 수 있어요."
+            : "작성 중인 내용을 저장했어요.";
 
         if (draftStatus.textContent !== savedMessage) {
             draftStatus.textContent = savedMessage;
@@ -425,7 +437,7 @@ function restoreDraft() {
     draftStatus.textContent =
         `작성 내용을 불러왔어요. ${step + 1}단계부터 이어서 작성하세요.`;
 
-    draftDiscard.hidden = false;
+    draftDiscard.hidden = currentStep === 3;
 
     trainingFlow.scrollIntoView({ block: "start" });
 }
@@ -441,31 +453,63 @@ function clearDraft() {
     draftStatus.textContent = "";
 }
 
-draftDiscard.addEventListener("click", () => {
-    if (isSubmitting) return;
+
+// 작성 내용 삭제 확인 팝업 열기
+function openDiscardDialog(trigger) {
+    discardTrigger = trigger;
+
+    const title = document.querySelector("#discard-dialog-title");
+    const description = document.querySelector("#discard-dialog-description");
+
+    if (trigger === restartButton) {
+        title.textContent = "저장하지 않은 내용을 지울까요?";
+        description.textContent =
+            "아직 저장하지 않은 상담 메모가 있습니다. 지운 내용은 다시 불러올 수 없습니다.";
+    } else {
+        title.textContent = "기존 작성 내용을 지울까요?";
+        description.textContent =
+            "지금까지 작성한 상담 메모가 삭제됩니다. 지운 내용은 다시 불러올 수 없습니다.";
+    }
 
     discardDialog.showModal();
     discardBack.focus();
+}
+
+// 작성 내용 삭제 취소
+function cancelDiscardDialog() {
+    const trigger = discardTrigger;
+
+    discardDialog.close();
+    discardTrigger = null;
+
+    if (trigger && trigger.isConnected) {
+        trigger.focus();
+    }
+}
+
+draftDiscard.addEventListener("click", () => {
+    if (isSubmitting) return;
+
+    openDiscardDialog(draftDiscard);
 });
 
-discardBack.addEventListener("click", () => {
-    discardDialog.close();
-    draftDiscard.focus();
-});
+discardBack.addEventListener("click", cancelDiscardDialog);
 
 discardConfirm.addEventListener("click", () => {
     discardDialog.close();
+    discardTrigger = null;
 
     resetMemoForm();
 
-    draftStatus.textContent = "기존 작성 내용을 지웠어요. 처음부터 작성해 주세요.";
+    draftStatus.textContent =
+        "기존 작성 내용을 지웠어요. 처음부터 작성해 주세요.";
 });
 
 discardDialog.addEventListener("cancel", (event) => {
     event.preventDefault();
-    discardDialog.close();
-    draftDiscard.focus();
+    cancelDiscardDialog();
 });
+
 
 
 function showStep(index, save = true) {
@@ -728,14 +772,37 @@ function resetMemoForm() {
     completeFrequency.textContent = "";
     completeWarning.textContent = "";
 
-    saveMemoMessage.textContent = "";
+
+    saveMemoButton.textContent = "메모 저장하기";
+    saveMemoButton.disabled = false;
+
+    saveMemoMessage.textContent =
+        "아직 저장하지 않은 메모입니다.";
+
     setSubmitState("idle", "");
 
     showStep(0);
     symptomInput.focus();
 }
 
-restartButton.addEventListener("click", resetMemoForm);
+
+
+restartButton.addEventListener("click", () => {
+    const alreadySaved = savedMemos.some(
+        (memo) => memo.id === currentCompletedMemoId
+    );
+
+    if (currentStep === 3 &&
+        currentCompletedMemoId !== null &&
+        !alreadySaved) {
+
+        openDiscardDialog(restartButton);
+        return;
+    }
+
+    resetMemoForm();
+});
+
 
 const saveMemoButton = document.querySelector("#save-memo-button");
 const saveMemoMessage = document.querySelector("#save-memo-message");
@@ -744,14 +811,6 @@ const memoCount = document.querySelector("#memo-count");
 
 const savedMemoList = document.querySelector("#saved-memo-list");
 
-const savedMemoContent = document.querySelector("#saved-memo-content");
-
-const savedCarModel = document.querySelector("#saved-car-model");
-const savedDate = document.querySelector("#saved-date");
-
-const savedSymptom = document.querySelector("#saved-symptom");
-const savedFrequency = document.querySelector("#saved-frequency");
-const savedWarning = document.querySelector("#saved-warning");
 
 
 // 기말과제 - 여러 건의 상담 메모 관리
@@ -882,6 +941,63 @@ function getVisibleMemos() {
 }
 
 
+
+// 저장 메모 삭제 확인 팝업 열기
+function openDeleteMemoDialog(memo, button) {
+    pendingDeleteMemoId = memo.id;
+    deleteMemoTrigger = button;
+
+    deleteMemoTarget.textContent =
+        `차종: ${memo.carModel || "미입력"}\n` +
+        `작성 날짜: ${formatMemoDate(memo.createdAt)}\n` +
+        `이상 증상: ${memo.symptom}`;
+
+    deleteMemoDialog.showModal();
+    deleteMemoBack.focus();
+}
+
+
+
+// 상담 메모 상세 내용 생성
+function createMemoDetail(memo) {
+    const detail = document.createElement("div");
+    detail.className = "memo-detail";
+    detail.id = `memo-detail-${memo.id}`;
+    detail.hidden = true;
+
+    const heading = document.createElement("h4");
+    heading.textContent = "상담 메모 상세 내용";
+
+    const summary = document.createElement("div");
+    summary.className = "summary-list";
+
+    const items = [
+        ["작성 날짜", formatMemoDate(memo.createdAt)],
+        ["내 차종", memo.carModel || "미입력"],
+        ["이상 증상", memo.symptom],
+        ["발생 빈도", memo.frequency],
+        ["경고등 정보", memo.warning]
+    ];
+
+    items.forEach(([label, value]) => {
+        const row = document.createElement("div");
+
+        const name = document.createElement("span");
+        name.textContent = label;
+
+        const content = document.createElement("strong");
+        content.textContent = value;
+
+        row.append(name, content);
+        summary.append(row);
+    });
+
+    detail.append(heading, summary);
+
+    return detail;
+}
+
+
 // 상담 메모 카드 생성
 function createMemoCard(memo) {
     const card = document.createElement("li");
@@ -890,7 +1006,7 @@ function createMemoCard(memo) {
 
     const state = document.createElement("p");
     state.className = "memo-state";
-    state.textContent = "임시 보관됨";
+    state.textContent = "저장됨";
 
     const metadata = document.createElement("p");
     metadata.className = "memo-meta";
@@ -910,20 +1026,28 @@ function createMemoCard(memo) {
     const openButton = document.createElement("button");
     openButton.className = "button primary-button";
     openButton.type = "button";
-    openButton.textContent = "보관된 메모 열기";
+    openButton.textContent = "메모 상세 보기";
     openButton.dataset.action = "open";
+
+    openButton.setAttribute("aria-expanded", "false");
+    openButton.setAttribute("aria-controls", `memo-detail-${memo.id}`);
 
     const cancelButton = document.createElement("button");
     cancelButton.className = "button secondary-button";
     cancelButton.type = "button";
-    cancelButton.textContent = "보관 취소하기";
+    cancelButton.textContent = "메모 삭제하기";
     cancelButton.dataset.action = "cancel";
 
+
     actions.append(openButton, cancelButton);
-    card.append(state, metadata, title, frequency, actions);
+
+    const detail = createMemoDetail(memo);
+
+    card.append(state, metadata, title, frequency, actions, detail);
 
     return card;
 }
+
 
 
 // 보관함 화면 갱신
@@ -934,7 +1058,6 @@ function renderSavedMemos() {
         `전체 ${savedMemos.length}건 중 ${visibleMemos.length}건이 표시됩니다.`;
 
     savedMemoList.replaceChildren();
-    savedMemoContent.hidden = true;
 
     visibleMemos.forEach((memo) => {
         savedMemoList.append(createMemoCard(memo));
@@ -942,16 +1065,16 @@ function renderSavedMemos() {
 
     if (!memoStorageAvailable) {
         memoStorageMessage.textContent =
-            "보관된 메모를 불러오지 못했습니다. 브라우저 저장 설정을 확인해 주세요.";
+            "저장된 메모를 불러오지 못했습니다. 브라우저 저장 설정을 확인해 주세요.";
     } else if (savedMemos.length === 0) {
         memoStorageMessage.textContent =
-            "아직 보관된 메모가 없습니다. 상담 메모를 작성한 뒤 임시 보관해 주세요.";
+            "아직 저장된 메모가 없습니다. 상담 메모를 작성한 뒤 저장해 주세요.";
     } else if (visibleMemos.length === 0) {
         memoStorageMessage.textContent =
             "선택한 발생 빈도에 해당하는 메모가 없습니다.";
     } else {
         memoStorageMessage.textContent =
-            `상담 메모 ${savedMemos.length}건이 임시 보관되어 있습니다.`;
+            `상담 메모 ${savedMemos.length}건이 저장되어 있습니다.`;
     }
 }
 
@@ -968,7 +1091,7 @@ function handleSaveMemoClick() {
 
     if (alreadySaved) {
         saveMemoMessage.textContent =
-            "이미 보관한 상담 메모입니다.";
+            "이미 저장한 상담 메모입니다.";
         return;
     }
 
@@ -983,14 +1106,29 @@ function handleSaveMemoClick() {
 
     if (!persistSavedMemos([memo, ...savedMemos])) {
         saveMemoMessage.textContent =
-            "메모를 보관하지 못했습니다. 브라우저 저장 설정을 확인해 주세요.";
+            "메모를 저장하지 못했습니다. 브라우저 저장 설정을 확인해 주세요.";
         return;
     }
 
     savedMemos.unshift(memo);
 
+    clearDraft();
+
     saveMemoMessage.textContent =
-        "상담 메모를 임시 보관했습니다.";
+        "상담 메모를 저장했습니다.";
+
+    saveMemoButton.textContent = "저장 완료";
+    saveMemoButton.disabled = true;
+
+    currentFilter = "all";
+
+
+    filterButtons.forEach((button) => {
+        const selected = button.dataset.filter === "all";
+
+        button.classList.toggle("is-active", selected);
+        button.setAttribute("aria-pressed", String(selected));
+    });
 
     renderSavedMemos();
 }
@@ -1018,19 +1156,39 @@ savedMemoList.addEventListener("click", (event) => {
 
     const memo = savedMemos[memoIndex];
 
+
+
     if (button.dataset.action === "open") {
-        savedCarModel.textContent = memo.carModel || "미입력";
-        savedDate.textContent = formatMemoDate(memo.createdAt);
+        const detail = card.querySelector(".memo-detail");
+        const willOpen = detail.hidden;
 
-        savedSymptom.textContent = memo.symptom;
-        savedFrequency.textContent = memo.frequency;
-        savedWarning.textContent = memo.warning;
+        detail.hidden = !willOpen;
 
-        savedMemoContent.hidden = false;
+        button.textContent = willOpen
+            ? "상세 내용 닫기"
+            : "메모 상세 보기";
+
+        button.setAttribute("aria-expanded", String(willOpen));
+
         return;
     }
 
+
+
+
     if (button.dataset.action !== "cancel") return;
+
+    openDeleteMemoDialog(memo, button);
+});
+
+
+// 저장된 상담 메모 삭제
+function deleteSavedMemo(memoId) {
+    const memoIndex = savedMemos.findIndex(
+        (memo) => memo.id === memoId
+    );
+
+    if (memoIndex === -1) return;
 
     const remainingMemos = savedMemos.filter(
         (item) => item.id !== memoId
@@ -1046,16 +1204,63 @@ savedMemoList.addEventListener("click", (event) => {
     savedMemos.splice(memoIndex, 1);
 
     if (memoId === currentCompletedMemoId) {
-        saveMemoMessage.textContent = "";
+        saveMemoButton.textContent = "메모 저장하기";
+        saveMemoButton.disabled = false;
+
+        saveMemoMessage.textContent =
+            "아직 저장하지 않은 메모입니다.";
+
+        saveDraft();
     }
 
     renderSavedMemos();
 
     memoStorageMessage.textContent =
-        `메모 보관을 취소했습니다. 현재 ${savedMemos.length}건이 보관되어 있습니다.`;
+        `메모를 삭제했습니다. 현재 ${savedMemos.length}건이 저장되어 있습니다.`;
 
     memoStorageMessage.focus();
+}
+
+
+// 저장 메모 삭제 취소
+function cancelDeleteMemo() {
+    const trigger = deleteMemoTrigger;
+
+    deleteMemoDialog.close();
+
+    pendingDeleteMemoId = null;
+    deleteMemoTrigger = null;
+
+    if (trigger && trigger.isConnected) {
+        trigger.focus();
+    } else {
+        memoStorageMessage.focus();
+    }
+}
+
+// 취소 버튼
+deleteMemoBack.addEventListener("click", cancelDeleteMemo);
+
+// ESC 키를 이용한 삭제 취소
+deleteMemoDialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    cancelDeleteMemo();
 });
+
+// 삭제 확인 버튼
+deleteMemoConfirm.addEventListener("click", () => {
+    const memoId = pendingDeleteMemoId;
+
+    deleteMemoDialog.close();
+
+    pendingDeleteMemoId = null;
+    deleteMemoTrigger = null;
+
+    if (memoId !== null) {
+        deleteSavedMemo(memoId);
+    }
+});
+
 
 renderSavedMemos();
 restoreDraft();
